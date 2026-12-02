@@ -9,6 +9,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -275,6 +276,8 @@ def run_baseline(out, sdk, selected):
     results["status"] = "FAIL" if "FAIL" in statuses else "BLOCKED" if "BLOCKED" in statuses else "PASS"
     results["seconds"] = round(time.monotonic() - start, 2)
     write_json(out / "results.json", results)
+    if "blocked_reason" in results:
+        print(results["blocked_reason"], file=sys.stderr, flush=True)
     print(f"{results['status']}: {out / 'results.json'}", flush=True)
     return 0 if results["status"] == "PASS" else 1
 
@@ -282,7 +285,11 @@ def run_baseline(out, sdk, selected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="New directory outside the checkout")
-    parser.add_argument("--sdk", type=Path, default=Path.home() / "flutter", help="Pinned Flutter SDK root")
+    parser.add_argument(
+        "--sdk", type=Path,
+        default=Path(os.environ.get("FLUTTER_ROOT", str(Path.home() / "flutter"))),
+        help="Pinned Flutter SDK root",
+    )
     suite_names = sorted(path.parent.name for path in ROOT.glob("packages/*/pubspec.yaml"))
     parser.add_argument(
         "--only", metavar="SUITE", nargs="+", choices=[*suite_names, BUILDER.name, "workspace_guard"],
