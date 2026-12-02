@@ -1,0 +1,86 @@
+import 'dart:convert';
+import 'dart:developer' as developer;
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'main.dart' as starter;
+
+void main() {
+  const environment = String.fromEnvironment('VF_ENV');
+  if (!kDebugMode || (environment != 'dev' && environment != 'staging')) {
+    starter.main();
+    return;
+  }
+
+  final marker = 'VF-${_randomId()}';
+  final session = _randomId();
+  var sequence = 0;
+  Map<String, Object?> snapshot() => {
+    'appId': 'vf_acceptance',
+    'environment': environment,
+    'instanceId': marker,
+    'sessionId': session,
+    'marker': marker,
+    'sequence': sequence,
+  };
+
+  void emitMarker() {
+    sequence++;
+    developer.postEvent('vf.probeEvent', snapshot());
+  }
+
+  developer.registerExtension('ext.vf.probeSnapshot', (_, parameters) async {
+    final expectedInstance = parameters['expectedInstance'];
+    final expectedSession = parameters['expectedSession'];
+    if ((expectedInstance != null && expectedInstance != marker) ||
+        (expectedSession != null && expectedSession != session)) {
+      return developer.ServiceExtensionResponse.error(
+        developer.ServiceExtensionResponse.invalidParams,
+        'The requested session does not match this instance.',
+      );
+    }
+    final response = developer.ServiceExtensionResponse.result(
+      jsonEncode(snapshot()),
+    );
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        expectedInstance == marker &&
+        expectedSession == session &&
+        parameters['emitFixtureEvent'] == 'true' &&
+        sequence == 0) {
+      emitMarker();
+    }
+    return response;
+  });
+
+  runApp(
+    MaterialApp(
+      title: 'VF inspection probe',
+      home: Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Environment: $environment'),
+              Text(marker),
+              ElevatedButton(
+                onPressed: emitMarker,
+                child: const Text('Emit marker'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+String _randomId() {
+  final random = Random.secure();
+  return List.generate(
+    12,
+    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
+}

@@ -1,0 +1,24 @@
+import 'dart:async';
+
+import 'package:vf_observability_probe/framework/vf.dart';
+
+final class OrdersController extends VfController {
+  OrdersController() {
+    _count = ownSignal(0.obs);
+    _phase = ownSignal('loading'.obs);
+  }
+
+  static final visible = Completer<OrdersController>();
+
+  @override
+  void onReady() => visible.complete(this);
+
+  late final FlutterSignal<int> _count;
+  late final FlutterSignal<String> _phase;
+  ReadonlySignal<int> get count => _count;
+  ReadonlySignal<String> get phase => _phase;
+
+  void increment() => updateIfActive(_count, (value) => value + 1);
+
+  void showPhase(String phase) => updateIfActive(_phase, (_) => phase);
+}

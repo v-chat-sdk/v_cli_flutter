@@ -1,0 +1,19 @@
+.dart_tool/
+.DS_Store
+/.build/
+/build/
+.idea/
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+.env.local
+.env.*.local
+/packages/*/build/
+/packages/vf_devtools/extension/devtools/build/
+/tool/vf_devtools_app/build/
+/compatibility_tests/**/build/
+/.playwright-mcp/
+
+# Checkout-local Pub metadata for standalone fixtures.
+/compatibility_tests/minimal_flutter/pubspec.lock
+/compatibility_tests/reference_http/pubspec.lock
+/compatibility_tests/reference_router/pubspec.lock

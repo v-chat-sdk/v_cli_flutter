@@ -1,0 +1,11 @@
+[sources.vf_events]
+type = "stdin"
+framing.method = "newline_delimited"
+decoding.codec = "json"
+
+[sinks.vf_events_console]
+type = "console"
+inputs = ["vf_events"]
+target = "stdout"
+encoding.codec = "json"
+framing.method = "newline_delimited"

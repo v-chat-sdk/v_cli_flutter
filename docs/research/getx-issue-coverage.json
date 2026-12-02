@@ -1,0 +1,1960 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-28",
+  "scope": "Targeted, evolving coverage tracker. Related records are evidence and share the existing finding count. The November 26 audit was research only. The November 28 update records scoped test evidence and retained runs separately from release qualification.",
+  "status_vocabulary": [
+    "already_addressed_and_verified",
+    "implemented_requires_verification",
+    "partially_addressed",
+    "missing_and_required",
+    "outside_vf_scope",
+    "deferred_with_justification"
+  ],
+  "task_references": "POST labels are workstreams for the formal EGM task graph. They do not authorize implementation or assert a scheduled task ID.",
+  "starting_records_reviewed": 11,
+  "coverage_counts": {
+    "already_addressed_and_verified": 10,
+    "partially_addressed": 11,
+    "implemented_requires_verification": 3,
+    "missing_and_required": 7,
+    "deferred_with_justification": 1
+  },
+  "findings": [
+    {
+      "id": "GX-NAV-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/1955",
+        "classification": "recurring_bug_report",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2021-11-02T23:01:45Z",
+        "comments": 22,
+        "reactions": 12,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/1880",
+          "https://github.com/jonataslaw/getx/pull/3491",
+          "https://github.com/jonataslaw/getx/issues/1955#issuecomment-991987624",
+          "https://github.com/jonataslaw/getx/issues/1955#issuecomment-1139219233",
+          "https://github.com/jonataslaw/getx/issues/1955#issuecomment-2745289498"
+        ],
+        "pilot_issue_numbers": [
+          1955
+        ]
+      },
+      "reported_behavior": "Replacing the entire stack with the same destination can delete the newly initialized destination controller.",
+      "expected_behavior": "Dispose removed route instances only; a new destination has its own live scope and controller.",
+      "reproduction_scenario": "Open Home, push Other, replace the stack with a new Home, then interact with the new controller.",
+      "demand_or_recurrence": "22 comments on the starting report and related route lifecycle reports.",
+      "vf": {
+        "packages": [
+          "vf_router",
+          "vf_core",
+          "vf_state"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_testing/lib/src/navigation_conformance.dart",
+          "packages/vf_router/test/route_lifecycle_test.dart",
+          "STATUS.md#MVP-task-log (P3.2)"
+        ],
+        "missing_behavior_or_evidence": "The retained package case covers the scoped reset assertion.",
+        "requirement": "Dispose removed route instances only; a new destination has its own live scope and controller.",
+        "regression": {
+          "case_id": "GX-NAV-01",
+          "assertion": "Assert old instances close once, the new Home stays usable, and scope IDs differ.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/vf_router/test/local_scope_acceptance_test.dart",
+              "line": 10,
+              "behavior": "Stack reset to Home closes the two old scopes once and leaves a distinct tappable Home."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-NAV-01.json",
+              "scope": "All former route scopes closed once; new Home was usable with fresh identity."
+            }
+          ]
+        },
+        "implementation_task": "POST-ROUTING: route instance and controller conformance",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-NAV-02",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/2183",
+        "classification": "owner_acknowledged_bug_report",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2022-02-12T07:04:58Z",
+        "comments": 3,
+        "reactions": 1,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/3188",
+          "https://github.com/jonataslaw/getx/issues/2183#issuecomment-1037100872",
+          "https://github.com/jonataslaw/getx/issues/3311"
+        ],
+        "validation": "The repository owner acknowledged the nested Web binding issue. The issue remained open in this audit. VF and upstream were not rerun.",
+        "pilot_issue_numbers": [
+          3311
+        ]
+      },
+      "reported_behavior": "Direct Web URL entry to a nested route reportedly skips parent route bindings.",
+      "expected_behavior": "Cold deep links mount ancestor bindings before their children, with stable scope ownership.",
+      "reproduction_scenario": "Open a nested path in a fresh Web session, complete any guard, then navigate to the parent.",
+      "demand_or_recurrence": "Seed includes a sample path and reproduction steps.",
+      "vf": {
+        "packages": [
+          "vf_router",
+          "vf_flutter",
+          "vf_core"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "integration_tests/mvp/required_cases.json (web-history-deep-link)",
+          "packages/vf_router/README.md"
+        ],
+        "missing_behavior_or_evidence": "The later generated Web run passed the nested entry assertion. The retained source-bound release packet still lacks a matching case receipt.",
+        "requirement": "Cold deep links mount ancestor bindings before their children, with stable scope ownership.",
+        "regression": {
+          "case_id": "GX-NAV-02",
+          "assertion": "In Playwright, load the nested URL directly and assert ancestor-before-child resolution and cleanup.",
+          "execution": "retained_stabilization_pass_release_receipt_pending",
+          "source_assertions": [
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 71,
+              "behavior": "Cold nested entry admits the ancestor chain before binding and tears down the child before its ancestor."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained generated Chrome",
+              "receipt": "$VF_EVIDENCE_ROOT/navigation-web.5jwTse/navigation-receipt.json",
+              "scope": "Chrome cold nested URL bound ancestors first and disposed children before ancestors."
+            },
+            {
+              "status": "pass",
+              "lane": "Chrome via Playwright MCP against a Flutter path-based development fixture",
+              "date": "2026-11-28",
+              "test": "$VF_EVIDENCE_ROOT/getx-review-batch-10.rwkRyW/vf_route_history/lib/main.dart",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-10.rwkRyW/playwright-encoded-routes.json",
+              "source_match": "$VF_EVIDENCE_ROOT/getx-review-batch-10.rwkRyW/source-match.json",
+              "cases": [
+                "cold Unicode URL",
+                "named Unicode navigation",
+                "cold literal sibling",
+                "named literal sibling",
+                "named redirect",
+                "cold redirect",
+                "numeric detail control"
+              ],
+              "scope": "Cold and named Unicode, literal and redirect entries matched the expected visible pages, parameters and owner chains. The numeric route passed as a control. Separate Web release qualification is pending."
+            }
+          ]
+        },
+        "implementation_task": "POST-ROUTING: nested navigation and Web links",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-NAV-03",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/3188",
+        "classification": "bug_report_limited_reproduction",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2024-08-22T07:46:15Z",
+        "comments": 2,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/2183",
+          "https://github.com/jonataslaw/getx/issues/2563",
+          "https://github.com/jonataslaw/getx/issues/2563#issuecomment-1307100010",
+          "https://github.com/jonataslaw/getx/issues/2563#issuecomment-1326352154"
+        ],
+        "pilot_issue_numbers": [
+          2563
+        ]
+      },
+      "reported_behavior": "Parent route disappears and its controller onDelete fires when opening a nested child in GetX 5.",
+      "expected_behavior": "An active parent keeps its scope until it leaves the router tree.",
+      "reproduction_scenario": "Enter a parent, open and pop a child, then remove the parent explicitly.",
+      "demand_or_recurrence": "Related to the nested direct-link scope report, with a different trigger.",
+      "vf": {
+        "packages": [
+          "vf_router",
+          "vf_flutter",
+          "vf_core"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_router/README.md (nested navigators planned)",
+          "packages/vf_router/test/route_lifecycle_test.dart"
+        ],
+        "missing_behavior_or_evidence": "The new local test covers a nested child. The overlay variant from the upstream thread has adjacent presentation coverage and remains a distinct trigger.",
+        "requirement": "An active parent keeps its scope until it leaves the router tree.",
+        "regression": {
+          "case_id": "GX-NAV-03",
+          "assertion": "Assert child removal closes only the child and parent removal closes its descendants once.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 302,
+              "behavior": "An asynchronous parent-owned resource acquired under a covering child survives child removal and disposes once on parent removal."
+            },
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 1077,
+              "behavior": "A tap on a previously loaded tab superseded a first-time tab selection with a held guard. The exact request observed one cancellation and bound no page after its late allow. The winner kept its original entry and scope. On returning to the first tab, the exact detail returned one value. Another tab roundtrip preserved both tab owners and did not restore the removed detail."
+            },
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 1373,
+              "behavior": "The same app bar and navigation bar stayed mounted while a route grandchild was visible, after switching away, and on return. Both nested pushes stayed pending during the switch and returned once on close. The original field, scrollable, controllers and route owner kept the typed draft and measured offset and accepted new edits and drag. Retiring the shell disposed its owned resources once."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-NAV-03.json",
+              "scope": "Exact child then parent teardown and retained parent readiness."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_router/test/nested_navigation_test.dart:302",
+              "command": "flutter test --no-pub test/nested_navigation_test.dart --reporter expanded",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-pilot-closeout.0BCaCx/vf_router.log",
+              "scope": "The mounted parent acquired a lazy resource while a nested child covered it. Child removal preserved the parent identity and resource. Closing the parent disposed that exact resource once."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_router/test/nested_navigation_test.dart:920",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/vf_router.final.log",
+              "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+              "scope": "A native GoRouter push from tab detail reached the root navigator. Its exact handle returned one result and one removal event. The original detail ID, detail scope and both tab owners survived, with the inactive tab hidden."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_router/test/nested_navigation_test.dart:1077",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-08.pPBjPW/vf_router.final.log",
+              "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+              "scope": "A tap on a previously loaded tab superseded a first-time tab selection with a held guard. The exact request observed one cancellation and bound no page after its late allow. The winner kept its original entry and scope. On returning to the first tab, the exact detail returned one value. Another tab roundtrip preserved both tab owners and did not restore the removed detail."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_router/test/nested_navigation_test.dart:1373",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-11.GrOSce/vf_router.log",
+              "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+              "scope": "The same app bar and navigation bar stayed mounted while a route grandchild was visible, after switching away, and on return. Both nested pushes stayed pending during the switch and returned once on close. The original field, scrollable, controllers and route owner kept the typed draft and measured offset and accepted new edits and drag. Retiring the shell disposed its owned resources once."
+            }
+          ]
+        },
+        "implementation_task": "POST-ROUTING: nested navigation and Web links",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-NAV-04",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/3311",
+        "classification": "bug_report_with_steps",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2025-02-17T09:12:16Z",
+        "comments": 6,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/3311#issuecomment-2728333202",
+          "https://github.com/jonataslaw/getx/issues/3311#issuecomment-3655209581"
+        ],
+        "pilot_issue_numbers": [
+          3311
+        ]
+      },
+      "reported_behavior": "A protected destination can briefly render on cold launch before the asynchronous auth or middleware gate runs.",
+      "expected_behavior": "Gate protected pages before rendering or opening their scopes during startup.",
+      "reproduction_scenario": "Cold-launch directly into a protected deep link while session restoration is deliberately delayed.",
+      "demand_or_recurrence": "Seed includes multiple comments; status alone does not establish the cause.",
+      "vf": {
+        "packages": [
+          "vf_router",
+          "vf_flutter",
+          "vf_core"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_router/test/navigation_contract_test.dart",
+          "integration_tests/mvp/required_cases.json (Web deep links)"
+        ],
+        "missing_behavior_or_evidence": "The scoped allow and deny case passed locally. Native OS delivery and the broader error and account-switch scenarios require their own evidence.",
+        "requirement": "Gate protected pages before rendering or opening their scopes during startup.",
+        "regression": {
+          "case_id": "GX-NAV-04",
+          "assertion": "Assert protected widget and controller do not exist before the decision, and nav handles permit/deny deterministically.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 71,
+              "behavior": "Held admission displays a public fallback and binds no protected entry before allow."
+            },
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 237,
+              "behavior": "Cold denial binds neither protected destination."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-NAV-04.json",
+              "scope": "No protected destination binds before authorization or after deny."
+            },
+            {
+              "status": "pass",
+              "lane": "Chrome via Playwright MCP against a Flutter path-based development fixture",
+              "date": "2026-11-28",
+              "test": "$VF_EVIDENCE_ROOT/getx-review-batch-10.rwkRyW/vf_route_history/lib/main.dart",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-10.rwkRyW/playwright-encoded-routes.json",
+              "source_match": "$VF_EVIDENCE_ROOT/getx-review-batch-10.rwkRyW/source-match.json",
+              "cases": [
+                "named redirect",
+                "cold redirect"
+              ],
+              "scope": "Cold and named entry evaluated the old legacy inputs and freshly prepared both redirected path parameters and the query. Only the final account and item bound and entered."
+            }
+          ]
+        },
+        "implementation_task": "POST-SESSION + POST-ROUTING: session readiness and guards",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-STATE-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/2175",
+        "classification": "feature_request",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2022-02-07T23:14:34Z",
+        "comments": 0,
+        "reactions": 0,
+        "related_urls": [],
+        "pilot_issue_numbers": [
+          2175
+        ]
+      },
+      "reported_behavior": "A shared observable map makes dependent widgets rebuild for updates to unrelated form fields.",
+      "expected_behavior": "Observe unrelated keys independently through the documented public shared reactive-map workflow.",
+      "reproduction_scenario": "Two widgets observe different keys of the same reactive map. Change one key and count each widget’s rebuilds.",
+      "demand_or_recurrence": "Single request. Existing evidence covers separate signals, not arbitrary per-key observation.",
+      "vf": {
+        "packages": [
+          "vf_state"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_state/test/watch_lifecycle_test.dart (selective rebuild and dynamic reads)",
+          "STATUS.md#MVP-task-log (P3.1)"
+        ],
+        "missing_behavior_or_evidence": "The retained package case covers the public shared-map selector assertion.",
+        "requirement": "Observe unrelated keys independently through the documented public shared reactive-map workflow.",
+        "regression": {
+          "case_id": "GX-STATE-01",
+          "assertion": "Update key A in a shared map. The A observer rebuilds with its new value, and the B observer retains its value and rebuild count.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/vf_state/test/reactive_ownership_test.dart",
+              "line": 13,
+              "behavior": "Two widgets select separate keys from one map. Unrelated writes preserve build counts, and the test distinguishes a missing key from present null and exercises remount."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-STATE-01.json",
+              "scope": "Focused case receipt for the pinned macOS package suite."
+            }
+          ]
+        },
+        "implementation_task": "POST-STATE: state conformance and benchmarks",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-STATE-02",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/2339",
+        "classification": "feature_request",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2022-05-02T01:56:08Z",
+        "comments": 1,
+        "reactions": 2,
+        "related_urls": [],
+        "pilot_issue_numbers": [
+          2339
+        ]
+      },
+      "reported_behavior": "bindStream hides its StreamSubscription, making it awkward to replace one source without closing the reactive object.",
+      "expected_behavior": "Expose ownership and explicit cancellation of replaceable subscriptions.",
+      "reproduction_scenario": "Switch a controller between two stream sources while retaining its state; close the owner during delivery.",
+      "demand_or_recurrence": "One request gives a concrete multi-profile example.",
+      "vf": {
+        "packages": [
+          "vf_state",
+          "vf_core"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_state/test/signal_behavior_test.dart (ownership and LIFO disposal)",
+          "packages/vf_core/test/async_ownership_test.dart"
+        ],
+        "missing_behavior_or_evidence": "The retained package case covers switching sources without retiring the owner.",
+        "requirement": "Expose ownership and explicit cancellation of replaceable subscriptions.",
+        "regression": {
+          "case_id": "GX-STATE-02",
+          "assertion": "Cancel source A, attach B, assert A delivers nothing further, then close and assert B cancellation.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/vf_state/test/reactive_ownership_test.dart",
+              "line": 272,
+              "behavior": "Source replacement cancels the old subscription, fences queued deliveries and closes the active source with its owner."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-STATE-02.json",
+              "scope": "Focused case receipt for the pinned macOS package suite."
+            }
+          ]
+        },
+        "implementation_task": "POST-STATE: scoped subscription conformance",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-I18N-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/2026",
+        "classification": "integration_report_and_feature_request",
+        "state": "closed",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2021-12-01T12:03:31Z",
+        "comments": 5,
+        "reactions": 5,
+        "related_urls": []
+      },
+      "reported_behavior": "The reporter used easy_localization for nested JSON and reported a delayed locale update with GetMaterialApp.",
+      "expected_behavior": "Allow modular nested catalogs and locale or text-direction changes without restarting.",
+      "reproduction_scenario": "Load nested catalogs, change English to Arabic, and assert translated text and RTL update in place.",
+      "demand_or_recurrence": "Closed thread includes community workarounds; closure alone does not prove a shipped fix.",
+      "vf": {
+        "packages": [
+          "vf_i18n",
+          "vf_flutter"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_i18n/test/keyed_localization_test.dart",
+          "STATUS.md#MVP-task-log (P4.6)"
+        ],
+        "missing_behavior_or_evidence": "Runtime locale and RTL changes are covered; nested catalog workflow and adapter interaction need evidence.",
+        "requirement": "Allow modular nested catalogs and locale or text-direction changes without restarting.",
+        "regression": {
+          "case_id": "GX-I18N-01",
+          "assertion": "Test nested keys, module merge and collision rules, locale fallback, and Flutter live updates.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/v_cli_flutter/test/full_composition_test.dart:576",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-09.J2qVvT/v_cli_flutter.log",
+              "command": "flutter test --no-pub test/full_composition_test.dart --timeout 30s --reporter expanded",
+              "scope": "The official composition followed a simulated platform change from English LTR to Arabic RTL. Pinning Arabic survived repeated English platform events. Clearing the pin restored English LTR. The same routed element, entry ID, scope and cumulative tap count survived. Its push result stayed pending, returned one value on pop, and released the scoped resource once."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/v_cli_flutter/test/full_composition_test.dart",
+              "line": 576,
+              "behavior": "The official composition followed a simulated platform change from English LTR to Arabic RTL. Pinning Arabic survived repeated English platform events. Clearing the pin restored English LTR. The same routed element, entry ID, scope and cumulative tap count survived. Its push result stayed pending, returned one value on pop, and released the scoped resource once."
+            }
+          ]
+        },
+        "implementation_task": "POST-I18N: modular catalog and Flutter conformance",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-SDK-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/3478",
+        "classification": "support_and_maintenance_request",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2026-09-13T11:18:27Z",
+        "comments": 11,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/3469",
+          "https://github.com/jonataslaw/getx/pull/3488",
+          "https://github.com/jonataslaw/getx/pull/3493",
+          "https://github.com/jonataslaw/get_cli/issues/263",
+          "https://github.com/jonataslaw/getx/issues/3494"
+        ]
+      },
+      "reported_behavior": "Discussion asks which new Flutter SDKs the package supports and when compatibility will be released.",
+      "expected_behavior": "Publish and verify an SDK support matrix that distinguishes local and CI evidence.",
+      "reproduction_scenario": "Resolve outside the workspace at the pinned floor and another verified stable SDK; run on the declared platform lanes.",
+      "demand_or_recurrence": "Request links to a wider set of compatibility reports and PRs, with differing upstream states.",
+      "vf": {
+        "packages": [
+          "CI",
+          "vf_cli",
+          "vf_flutter"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "tool/workspace_check.dart",
+          "STATUS.md#MVP-task-log (P1.4a / P7.1a)"
+        ],
+        "missing_behavior_or_evidence": "Hosted SDK matrix and full platform claims remain deferred; local pinned evidence does not cover newer SDKs.",
+        "requirement": "Publish and verify an SDK support matrix that distinguishes local and CI evidence.",
+        "regression": {
+          "case_id": "GX-SDK-01",
+          "assertion": "Verify generated consumers and dev tooling per lane, including native tool availability and release checks. Keep a plain Flutter application-shell fixture that checks typed theme integration when validating an SDK lane.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-QUALITY: hosted SDK and platform compatibility",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-STATE-03",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/pull/3480",
+        "classification": "open_pr_with_external_validation_reports",
+        "state": "open",
+        "merged": false,
+        "checked_at": "2026-11-26",
+        "created_at": "2026-09-17T09:50:37Z",
+        "comments": 2,
+        "reactions": null,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/pull/3480#pullrequestreview-5743546716"
+        ],
+        "validation": "PR includes a regression test for the reported behavior and an external review reports checks with remaining concerns. No local upstream run."
+      },
+      "reported_behavior": "The PR reports that Rx delivery stops after the last stream subscriber cancels and a new one subscribes.",
+      "expected_behavior": "An active reactive source remains usable after its observers detach and reattach.",
+      "reproduction_scenario": "Subscribe, cancel the last observer, subscribe again, and publish a new state.",
+      "demand_or_recurrence": "One PR author provides a scoped release-candidate claim.",
+      "vf": {
+        "packages": [
+          "vf_state"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_state/test/watch_lifecycle_test.dart (unmount/remount)"
+        ],
+        "missing_behavior_or_evidence": "Widget subscription evidence does not cover a public stream bridge if VF adds one.",
+        "requirement": "An active reactive source remains usable after its observers detach and reattach.",
+        "regression": {
+          "case_id": "GX-STATE-03",
+          "assertion": "Test subscriber count 2 to 1 to 0 to 1, correct live deliveries, and safe callback-triggered close for each supported observer bridge.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-STATE: reactive subscription conformance",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-STATE-04",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/pull/3480",
+        "classification": "open_pr_with_external_validation_reports",
+        "state": "open",
+        "merged": false,
+        "checked_at": "2026-11-26",
+        "created_at": "2026-09-17T09:50:37Z",
+        "comments": 2,
+        "reactions": null,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/pull/3480#pullrequestreview-5743546716"
+        ],
+        "validation": "PR includes a regression test for the reported behavior and an external review reports checks with remaining concerns. No local upstream run."
+      },
+      "reported_behavior": "The PR reports onReady running after onClose when a frame callback has already been scheduled.",
+      "expected_behavior": "Readiness cannot publish after its owner starts closing.",
+      "reproduction_scenario": "Start controller initialization, remove its route before readiness or next frame, then complete the delayed hook.",
+      "demand_or_recurrence": "One PR author provides a scoped release-candidate claim.",
+      "vf": {
+        "packages": [
+          "vf_state",
+          "vf_flutter"
+        ],
+        "coverage_status": "implemented_requires_verification",
+        "current_evidence": [
+          "packages/vf_state/test/signal_behavior_test.dart (controlled initialization and stale writes)",
+          "packages/vf_router/test/route_lifecycle_test.dart"
+        ],
+        "missing_behavior_or_evidence": "Replay the combined generated-controller, routed cancellation, and pending frame sequence.",
+        "requirement": "Readiness cannot publish after its owner starts closing.",
+        "regression": {
+          "case_id": "GX-STATE-04",
+          "assertion": "Assert cancellation precedes detachment and the disposed controller neither publishes readiness nor leaks resources.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:105",
+              "command": "flutter test --no-pub test/rapid_route_reentry_test.dart --reporter expanded",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-02.pVBAzn/v_cli_flutter.log",
+              "scope": "Both autofocus openings focused an editable input. App-bar Back retired each owner while the outgoing page observed changed logical insets. Each controller disposed once and the next opening acquired a fresh owner."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/v_cli_flutter/test/rapid_route_reentry_test.dart",
+              "line": 105,
+              "behavior": "Both autofocus openings focused an editable input. App-bar Back retired each owner while the outgoing page observed changed logical insets. Each controller disposed once and the next opening acquired a fresh owner."
+            }
+          ]
+        },
+        "implementation_task": "POST-STATE + POST-ROUTING: routed readiness",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-SYNC-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/pull/3480",
+        "classification": "open_pr_with_external_validation_reports",
+        "state": "open",
+        "merged": false,
+        "checked_at": "2026-11-26",
+        "created_at": "2026-09-17T09:50:37Z",
+        "comments": 2,
+        "reactions": null,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/pull/3480#pullrequestreview-5743546716"
+        ],
+        "validation": "PR includes a regression test for the reported behavior and an external review reports checks with remaining concerns. No local upstream run."
+      },
+      "reported_behavior": "The PR reports a job throwing Error can permanently stall GetQueue.",
+      "expected_behavior": "An unclassified failure in eligible serial work is observable and cannot silently wedge its owner’s scheduler.",
+      "reproduction_scenario": "Fail one committed queue job, then enqueue or resume another eligible job.",
+      "demand_or_recurrence": "One PR report; its scheduler failure is relevant to VF’s planned sync queue.",
+      "vf": {
+        "packages": [
+          "vf_core",
+          "vf_http",
+          "sync workstream"
+        ],
+        "coverage_status": "missing_and_required",
+        "current_evidence": [
+          "packages/vf_core/test/async_ownership_test.dart (scope failure cleanup only)"
+        ],
+        "missing_behavior_or_evidence": "The VF durable queue and its failure policy are scheduled work.",
+        "requirement": "An unclassified failure in eligible serial work is observable and cannot silently wedge its owner’s scheduler.",
+        "regression": {
+          "case_id": "GX-SYNC-01",
+          "assertion": "Prove terminal failure or configured retry is recorded and later eligible work proceeds or the queue reports an explicit blocked state.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-SYNC: durable journal and recovery",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-STATE-05",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/pull/3480",
+        "classification": "open_pr_with_external_validation_reports",
+        "state": "open",
+        "merged": false,
+        "checked_at": "2026-11-26",
+        "created_at": "2026-09-17T09:50:37Z",
+        "comments": 2,
+        "reactions": null,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/pull/3480#pullrequestreview-5743546716"
+        ],
+        "validation": "PR includes a regression test for the reported behavior and an external review reports checks with remaining concerns. No local upstream run."
+      },
+      "reported_behavior": "The PR reports assignAll clearing the list before consuming a lazy iterable derived from the same list.",
+      "expected_behavior": "A public collection replacement operation preserves specified behavior when its input aliases its target.",
+      "reproduction_scenario": "Replace a collection using a lazy filtered view of its current contents.",
+      "demand_or_recurrence": "One PR report; VF does not promise GetX assignAll compatibility.",
+      "vf": {
+        "packages": [
+          "vf_state"
+        ],
+        "coverage_status": "implemented_requires_verification",
+        "current_evidence": [
+          "packages/vf_state/test/signal_behavior_test.dart (collection mutation notification)"
+        ],
+        "missing_behavior_or_evidence": "Alias behavior needs evidence against the supported VF/native update surface.",
+        "requirement": "A public collection replacement operation preserves specified behavior when its input aliases its target.",
+        "regression": {
+          "case_id": "GX-STATE-05",
+          "assertion": "If VF exposes atomic replacement, verify lazy, self and backed inputs, one notification on success, and zero partial writes on a throwing input.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-STATE: collection contract",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-NAV-05",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/pull/3480",
+        "classification": "open_pr_with_external_validation_reports",
+        "state": "open",
+        "merged": false,
+        "checked_at": "2026-11-26",
+        "created_at": "2026-09-17T09:50:37Z",
+        "comments": 2,
+        "reactions": null,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/pull/3480#pullrequestreview-5743546716"
+        ],
+        "validation": "PR includes a regression test for the reported behavior and an external review reports checks with remaining concerns. No local upstream run."
+      },
+      "reported_behavior": "The PR reports unresolved push futures for pages removed by route-stack commands.",
+      "expected_behavior": "Settle each removed route’s pending result once under the documented removal policy.",
+      "reproduction_scenario": "Push two routes awaiting results, replace their stack, and await both futures with a deadline.",
+      "demand_or_recurrence": "Same PR also reports an independent controller-disposal problem.",
+      "vf": {
+        "packages": [
+          "vf_router",
+          "vf_testing"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_router/README.md (push result contract)",
+          "packages/vf_testing/lib/src/navigation_conformance.dart",
+          "packages/vf_router/test/route_lifecycle_test.dart (typed pop and one removed push)"
+        ],
+        "missing_behavior_or_evidence": "Cover multi-entry removal and asynchronous guards across official and reference adapters.",
+        "requirement": "Settle each removed route’s pending result once under the documented removal policy.",
+        "regression": {
+          "case_id": "GX-NAV-05",
+          "assertion": "Bounded conformance awaits for each displaced result, including repeated replacement and same-URI instances, with exactly-once settlement on both adapters.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_router/test/nested_navigation_test.dart:1246",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-08.pPBjPW/vf_router.final.log",
+              "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+              "scope": "Two pushes with the same route and URI used the same registration key in separate scopes. Replacing the upper entry at that URI completed its exact outcome once as replaced. The replacement and lower page each resolved its own value on tap. The lower entry retained its identity and returned its own result once, with each scoped resource disposed once."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 1246,
+              "behavior": "Two pushes with the same route and URI used the same registration key in separate scopes. Replacing the upper entry at that URI completed its exact outcome once as replaced. The replacement and lower page each resolved its own value on tap. The lower entry retained its identity and returned its own result once, with each scoped resource disposed once."
+            }
+          ]
+        },
+        "implementation_task": "POST-ROUTING: result and adapter parity",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-CLI-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/get_cli/issues/286",
+        "classification": "feature_request",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2024-12-26T10:10:15Z",
+        "comments": 0,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/get_cli/issues/126",
+          "https://github.com/jonataslaw/get_cli/issues/265"
+        ]
+      },
+      "reported_behavior": "A request asks for commands to rename and delete pages.",
+      "expected_behavior": "A route’s code, registry and references stay consistent when developers change or remove it.",
+      "reproduction_scenario": "Rename or remove a generated page with live references and user-edited files.",
+      "demand_or_recurrence": "Three matching requests in the title scan. Direct records show zero comments and one total reaction.",
+      "vf": {
+        "packages": [
+          "vf_cli"
+        ],
+        "coverage_status": "deferred_with_justification",
+        "current_evidence": [
+          "packages/vf_cli/test/feature_scaffold_test.dart (additive file safety)",
+          "ROADMAP.md#pre-release-development-policy"
+        ],
+        "missing_behavior_or_evidence": "Compare reference-aware impact preview and narrow supported apply with editor-assisted refactoring and documented removal. Resolve the 1.0 scope separately from experimental-version upgrades.",
+        "requirement": "A route’s code, registry and references stay consistent when developers change or remove it.",
+        "regression": {
+          "case_id": "GX-CLI-01",
+          "assertion": "For approved commands, preview the route, references and affected files, refuse ambiguous changes, and preserve user edits on failure. For documented editing, verify the sample project can be updated without orphaned wiring.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-CLI: current-project page maintenance scope and safe-edit proof",
+        "milestone": "VF framework completion",
+        "priority": "P2",
+        "release_review": "Reopened as a current-project workflow. General automated source refactoring remains a provisional deferral until concepts and formal CLI design review."
+      }
+    },
+    {
+      "id": "GX-CLI-02",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/get_cli/issues/293",
+        "classification": "recurring_bug_report_with_proposed_fix",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2025-10-01T07:56:48Z",
+        "comments": 5,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/get_cli/issues/243",
+          "https://github.com/jonataslaw/get_cli/pull/294"
+        ],
+        "related_fix": {
+          "url": "https://github.com/jonataslaw/get_cli/pull/294",
+          "state": "merged",
+          "merged_at": "2026-02-02T07:59:55Z",
+          "published_at_audit": "Get CLI 1.9.1 predates merge."
+        }
+      },
+      "reported_behavior": "Project creation invokes Flutter with obsolete language flags, producing an SDK error on the reported app template.",
+      "expected_behavior": "The installed VF CLI uses supported SDK arguments and verifies real consumers outside the workspace.",
+      "reproduction_scenario": "Create a named app on the declared SDK and validate the resulting consumer independently; include whitespace in the path.",
+      "demand_or_recurrence": "Five comments include a matching failure and contributor-reported patch.",
+      "vf": {
+        "packages": [
+          "vf_cli",
+          "CI"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_cli/test/project_generator_test.dart",
+          "STATUS.md#MVP-task-log (P5.1a/P5.1b)",
+          "docs/testing/mvp-verification.md#internal-closeout"
+        ],
+        "missing_behavior_or_evidence": "Expand verified host/SDK lanes and repeat for the new interactive create workflow.",
+        "requirement": "The installed VF CLI uses supported SDK arguments and verifies real consumers outside the workspace.",
+        "regression": {
+          "case_id": "GX-CLI-02",
+          "assertion": "Retain literal-argv and failure tests, add installed CLI on SDK matrix plus Windows path handling.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-CLI + POST-QUALITY: project creation and SDK/host matrix",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-NAV-06",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/pull/3491",
+        "classification": "open_pr_with_related_reports",
+        "state": "open",
+        "merged": false,
+        "checked_at": "2026-11-26",
+        "created_at": "2026-11-14T18:22:37Z",
+        "comments": 0,
+        "reactions": null,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/1880",
+          "https://github.com/jonataslaw/getx/issues/3446",
+          "https://github.com/jonataslaw/getx/issues/2977",
+          "https://github.com/jonataslaw/getx/issues/2977#issuecomment-1847868439",
+          "https://github.com/jonataslaw/getx/issues/2977#issuecomment-2480943663"
+        ],
+        "pilot_issue_numbers": [
+          2977
+        ]
+      },
+      "reported_behavior": "The proposed fix describes reopening a route during its outgoing animation and reusing a disposed controller.",
+      "expected_behavior": "Each reopened route uses a new instance and closing one instance never affects the new instance.",
+      "reproduction_scenario": "Pop a routed controller and reopen the same destination before the old transition detaches.",
+      "demand_or_recurrence": "The PR references two earlier reports with similar timing.",
+      "vf": {
+        "packages": [
+          "vf_router",
+          "vf_state"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_router/test/route_lifecycle_test.dart",
+          "STATUS.md (P3.2)"
+        ],
+        "missing_behavior_or_evidence": "The retained exact-case pass covers rapid reentry before old-owner cleanup.",
+        "requirement": "Each reopened route uses a new instance and closing one instance never affects the new instance.",
+        "regression": {
+          "case_id": "GX-NAV-06",
+          "assertion": "Assert separate scope/controller identities, availability of the reopened instance, and exactly-once old cleanup.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/v_cli_flutter/test/rapid_route_reentry_test.dart",
+              "line": 9,
+              "behavior": "Rapid same-URI reentry before the outgoing animation finishes uses distinct route and controller owners."
+            },
+            {
+              "path": "packages/v_cli_flutter/test/rapid_route_reentry_test.dart",
+              "line": 105,
+              "behavior": "Both autofocus openings focused an editable input. App-bar Back retired each owner while the outgoing page observed changed logical insets. Each controller disposed once and the next opening acquired a fresh owner."
+            },
+            {
+              "path": "packages/v_cli_flutter/test/retained_sheet_navigation_test.dart",
+              "line": 14,
+              "behavior": "One VF-owned sheet stayed mounted and interactive through two page openings. The pages acquired distinct route entries and scopes, the dialog and page results settled independently, and each owner disposed only its own resource."
+            },
+            {
+              "path": "packages/vf_router/test/nested_navigation_test.dart",
+              "line": 1246,
+              "behavior": "Two pushes with the same route and URI used the same registration key in separate scopes. Replacing the upper entry at that URI completed its exact outcome once as replaced. The replacement and lower page each resolved its own value on tap. The lower entry retained its identity and returned its own result once, with each scoped resource disposed once."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-NAV-06.json",
+              "scope": "Same URI reopened before old detach; exact scope and controller identities differ, both controllers disposed once."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:105",
+              "command": "flutter test --no-pub test/rapid_route_reentry_test.dart --reporter expanded",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-02.pVBAzn/v_cli_flutter.log",
+              "scope": "Both autofocus openings focused an editable input. App-bar Back retired each owner while the outgoing page observed changed logical insets. Each controller disposed once and the next opening acquired a fresh owner."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/v_cli_flutter/test/retained_sheet_navigation_test.dart:14",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-04.mH9gNU/v_cli_flutter.log",
+              "command": "flutter test --no-pub test/retained_sheet_navigation_test.dart --reporter expanded",
+              "scope": "One VF-owned sheet stayed mounted and interactive through two page openings. The pages acquired distinct route entries and scopes, the dialog and page results settled independently, and each owner disposed only its own resource."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_router/test/nested_navigation_test.dart:1246",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-08.pPBjPW/vf_router.final.log",
+              "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+              "scope": "Two pushes with the same route and URI used the same registration key in separate scopes. Replacing the upper entry at that URI completed its exact outcome once as replaced. The replacement and lower page each resolved its own value on tap. The lower entry retained its identity and returned its own result once, with each scoped resource disposed once."
+            }
+          ]
+        },
+        "implementation_task": "POST-ROUTING: route instance and controller conformance",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-DI-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/602",
+        "classification": "historical_scoped_instance_report",
+        "state": "closed",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2020-09-12T17:32:42Z",
+        "comments": 18,
+        "reactions": 12,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/1955",
+          "https://github.com/jonataslaw/getx/issues/2977"
+        ],
+        "pilot_issue_numbers": [
+          1955,
+          2977
+        ]
+      },
+      "reported_behavior": "A user reports difficulty hosting multiple instances of a controller type in multiple widgets.",
+      "expected_behavior": "Sibling widget scopes can bind the same type independently and dispose their own instances.",
+      "reproduction_scenario": "Mount two child widgets binding the same key in distinct scopes, then remove one.",
+      "demand_or_recurrence": "The issue is closed; related repeated route identity reports are distinct.",
+      "vf": {
+        "packages": [
+          "vf_core",
+          "vf_flutter"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_core/test/scope_resolution_test.dart",
+          "packages/vf_flutter/test/scope_binding_test.dart"
+        ],
+        "missing_behavior_or_evidence": "The retained sibling case passed. The pilot issues add related lifetime context from routing.",
+        "requirement": "Sibling widget scopes can bind the same type independently and dispose their own instances.",
+        "regression": {
+          "case_id": "GX-DI-01",
+          "assertion": "Assert the two lookups select different owners and the surviving widget remains valid after sibling disposal.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/vf_router/test/local_scope_acceptance_test.dart",
+              "line": 70,
+              "behavior": "Sibling widgets resolve independent providers and removal leaves the surviving owner and value live."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-DI-01.json",
+              "scope": "Live siblings resolve distinct owners; the surviving widget remains usable."
+            }
+          ]
+        },
+        "implementation_task": "POST-FACADE: root versus scoped lookup",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-UI-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/discussions/3329",
+        "classification": "developer_workflow_question",
+        "state": "discussion",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2025-03-17T16:11:14Z",
+        "comments": 1,
+        "reactions": 1,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/pull/3483",
+          "https://github.com/jonataslaw/getx/issues/3425",
+          "https://github.com/jonataslaw/getx/issues/3425#issuecomment-3572124878",
+          "https://github.com/jonataslaw/getx/issues/3425#issuecomment-3575050135",
+          "https://github.com/jonataslaw/getx/issues/3425#issuecomment-3589166670"
+        ],
+        "pilot_issue_numbers": [
+          3425
+        ]
+      },
+      "reported_behavior": "A developer asks where to call a snackbar and describes difficulty unit-testing a controller that calls it.",
+      "expected_behavior": "Presentation supports convenient application calls and explicitly injected, independently testable hosts.",
+      "reproduction_scenario": "Exercise a controller using a fake presentation handle without mounting a root navigator.",
+      "demand_or_recurrence": "A specific testing question. A separate native sheet option request shows another presentation extension need.",
+      "vf": {
+        "packages": [
+          "vf_flutter",
+          "vf_testing"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "docs/designs/vf_ecosystem/concepts_brief.md#application-facade-and-explicit-scopes"
+        ],
+        "missing_behavior_or_evidence": "The scoped presentation case passed. The upstream SDK regression is also relevant when running the separate newer-SDK lane.",
+        "requirement": "Presentation supports convenient application calls and explicitly injected, independently testable hosts.",
+        "regression": {
+          "case_id": "GX-UI-01",
+          "assertion": "Test injected presentation and ensure dismissing a sheet or dialog does not pop an unrelated page.",
+          "execution": "retained_scoped_pass",
+          "source_assertions": [
+            {
+              "path": "packages/vf_flutter/test/owned_presentation_test.dart",
+              "line": 17,
+              "behavior": "An unavailable host fails explicitly and retiring one dialog preserves siblings and both pages."
+            },
+            {
+              "path": "packages/vf_flutter/test/owned_presentation_test.dart",
+              "line": 686,
+              "behavior": "A registered default host presents its snackbar."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained macOS candidate",
+              "receipt": "$VF_EVIDENCE_ROOT/vf1/execution-ymzdi8xc/direct-release.3J1DQO/candidate-evidence/cases/GX-UI-01.json",
+              "scope": "Independent injected presentation host and page navigator."
+            }
+          ]
+        },
+        "implementation_task": "POST-FACADE: presentation ownership and test handles",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-CLI-03",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/get_cli/issues/245",
+        "classification": "bug_report_with_related_generation_reports",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2024-02-09T11:10:30Z",
+        "comments": 1,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/get_cli/issues/280",
+          "https://github.com/jonataslaw/get_cli/issues/44",
+          "https://github.com/jonataslaw/get_cli/issues/296"
+        ]
+      },
+      "reported_behavior": "Page generation reportedly throws and the next attempt reports an existing page; a separate nested page report describes success output alongside an error.",
+      "expected_behavior": "Generated files, route wiring, and reported status reflect one validated outcome.",
+      "reproduction_scenario": "Generate a page in an existing feature, inject a registration failure, and retry after removing its cause.",
+      "demand_or_recurrence": "Two reports concern page generation output, but they do not establish the same cause.",
+      "vf": {
+        "packages": [
+          "vf_cli"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_cli/test/feature_scaffold_test.dart",
+          "packages/vf_cli/test/project_generator_test.dart"
+        ],
+        "missing_behavior_or_evidence": "Existing write safety covers basic outputs. Structured connected edits need transaction and verification evidence.",
+        "requirement": "Generated files, route wiring, and reported status reflect one validated outcome.",
+        "regression": {
+          "case_id": "GX-CLI-03",
+          "assertion": "Verify failed generation preserves existing edits and retry succeeds without duplicate paths or registrations. Preserve already valid Dart syntax, including constructs supported by the declared SDK, in nearby developer code.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-CLI: shared mutator and connected page verification",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-CLI-04",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/get_cli/issues/281",
+        "classification": "bug_report_with_related_model_improvements",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2024-09-30T17:02:48Z",
+        "comments": 3,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/get_cli/pull/283"
+        ]
+      },
+      "reported_behavior": "Generating a model from local JSON reportedly fails in pubspec inspection. A different merged PR adjusts numeric inference.",
+      "expected_behavior": "Model input and project metadata are validated with deterministic typed output and actionable errors.",
+      "reproduction_scenario": "Feed a valid local JSON fixture with mixed numerics and an invalid project manifest into separate runs.",
+      "demand_or_recurrence": "Reports and a merged PR inform different parsing and validation edges.",
+      "vf": {
+        "packages": [
+          "vf_cli"
+        ],
+        "coverage_status": "missing_and_required",
+        "current_evidence": [
+          "docs/designs/vf_ecosystem/concepts_brief.md#framework-and-cli-scope"
+        ],
+        "missing_behavior_or_evidence": "Model generation is planned. Specify null, numeric, collection, and invalid-input behavior.",
+        "requirement": "Model input and project metadata are validated with deterministic typed output and actionable errors.",
+        "regression": {
+          "case_id": "GX-CLI-04",
+          "assertion": "Assert formatter-clean output for valid input and zero writes with an actionable error for invalid config.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-CLI: model generator contract",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-NAV-07",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/3004",
+        "classification": "bug_report_with_browser_comparison",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2024-01-04T09:30:14Z",
+        "comments": 2,
+        "reactions": 6,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/1900",
+          "https://github.com/jonataslaw/getx/issues/3004#issuecomment-2293322405",
+          "https://github.com/jonataslaw/getx/issues/3004#issuecomment-2470381150"
+        ],
+        "pilot_issue_numbers": [
+          3004
+        ]
+      },
+      "reported_behavior": "Browser Back reportedly removes a page visually while retaining a controller that in-app Back would dispose.",
+      "expected_behavior": "Browser and in-app navigation reconcile the active URL, committed stack, and owner lifetime.",
+      "reproduction_scenario": "Mount nested branch pages and use Back and Forward across a replacement, a denied path, and a session reset.",
+      "demand_or_recurrence": "Different open browser history reports describe Back and Forward behavior.",
+      "vf": {
+        "packages": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "integration_tests/mvp/required_cases.json (Web history evidence)",
+          "docs/testing/mvp-verification.md#internal-closeout"
+        ],
+        "missing_behavior_or_evidence": "The later generated Web run passed the history and teardown assertion. The retained source-bound release packet still lacks a matching case receipt.",
+        "requirement": "Browser and in-app navigation reconcile the active URL, committed stack, and owner lifetime.",
+        "regression": {
+          "case_id": "GX-NAV-07",
+          "assertion": "Record URL, shown page, controller identity, and cleanup for each step.",
+          "execution": "retained_stabilization_pass_release_receipt_pending",
+          "source_assertions": [
+            {
+              "path": "docs/testing/vf-1.0-outstanding-cases.md",
+              "line": 12,
+              "behavior": "The generated Chrome fixture records URL, returned history outcomes and controller identity through Back, Forward, replacement and reload."
+            }
+          ],
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "retained generated Chrome",
+              "receipt": "$VF_EVIDENCE_ROOT/navigation-web.5jwTse/navigation-receipt.json",
+              "scope": "Chrome history recorded exact disposals, two historyRemoved results and fresh controller identity on revisit."
+            },
+            {
+              "status": "pass",
+              "lane": "Chrome via Playwright MCP against a Flutter hash-URL development fixture",
+              "date": "2026-11-28",
+              "test": "$VF_EVIDENCE_ROOT/getx-review-batch-05.lGYlTL/vf_route_history/lib/main.dart",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-05.lGYlTL/playwright-history-ids.json",
+              "scope": "Opening item 42 and item 43, then using browser Back and Forward, kept the URL, visible item and committed owner aligned. Each entry got a fresh item controller and scope. The previous item disposed once, while the account scope persisted."
+            },
+            {
+              "status": "pass",
+              "lane": "Chrome via Playwright MCP against a Flutter path-URL development fixture",
+              "date": "2026-11-28",
+              "test": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/vf_route_history/lib/main.dart",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/playwright-path-fallback.json",
+              "scope": "Cold document requests received HTTP 200 and the Flutter app shell. The valid link mounted the account and item. The unknown path showed the public fallback at the same URL with only the runtime root scope and zero console errors. A fallback action opened the known item."
+            }
+          ]
+        },
+        "implementation_task": "POST-ROUTING: nested Web history",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-UI-02",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/1351",
+        "classification": "historical_bug_with_merged_fix",
+        "state": "closed",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2021-04-22T09:09:20Z",
+        "comments": 3,
+        "reactions": 18,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/pull/1594"
+        ]
+      },
+      "reported_behavior": "A scope created for a bottom sheet reportedly survives dismissal.",
+      "expected_behavior": "Removing an owned overlay releases its resources and leaves the underlying route owner active.",
+      "reproduction_scenario": "Open a scoped sheet on an owned page and dismiss using both presented and native controls.",
+      "demand_or_recurrence": "The original issue has 18 reactions. A related disposal PR merged.",
+      "vf": {
+        "packages": [
+          "vf_flutter",
+          "vf_core"
+        ],
+        "coverage_status": "missing_and_required",
+        "current_evidence": [
+          "docs/designs/vf_ecosystem/concepts_brief.md#application-facade-and-explicit-scopes"
+        ],
+        "missing_behavior_or_evidence": "The presentation and ownership contracts are planned.",
+        "requirement": "Removing an owned overlay releases its resources and leaves the underlying route owner active.",
+        "regression": {
+          "case_id": "GX-UI-02",
+          "assertion": "Assert owned overlay teardown runs once, and the page and an unrelated overlay stay active.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_flutter/test/owned_presentation_test.dart:916",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-03.vDBYYL/vf_flutter.log",
+              "scope": "The original snackbar timed out and its presentation lease detached. Dismissing its old handle twice preserved that outcome and left the successor interactive."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/v_cli_flutter/test/retained_sheet_navigation_test.dart:14",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-04.mH9gNU/v_cli_flutter.log",
+              "command": "flutter test --no-pub test/retained_sheet_navigation_test.dart --reporter expanded",
+              "scope": "One VF-owned sheet stayed mounted and interactive through two page openings. The pages acquired distinct route entries and scopes, the dialog and page results settled independently, and each owner disposed only its own resource."
+            },
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_flutter/test/owned_presentation_test.dart:980",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-07.jIKLzb/vf_flutter.log",
+              "command": "flutter test --no-pub test/owned_presentation_test.dart --timeout 30s --reporter expanded",
+              "scope": "With Flutter platform Back dispatch and a dialog-local PopScope veto, the draft, pending result and page owner survived. After enabling Back, the exact dialog settled once and cleaned up once. The same page remained interactive."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/vf_flutter/test/owned_presentation_test.dart",
+              "line": 916,
+              "behavior": "The original snackbar timed out and its presentation lease detached. Dismissing its old handle twice preserved that outcome and left the successor interactive."
+            },
+            {
+              "path": "packages/v_cli_flutter/test/retained_sheet_navigation_test.dart",
+              "line": 14,
+              "behavior": "One VF-owned sheet stayed mounted and interactive through two page openings. The pages acquired distinct route entries and scopes, the dialog and page results settled independently, and each owner disposed only its own resource."
+            },
+            {
+              "path": "packages/vf_flutter/test/owned_presentation_test.dart",
+              "line": 980,
+              "behavior": "With Flutter platform Back dispatch and a dialog-local PopScope veto, the draft, pending result and page owner survived. After enabling Back, the exact dialog settled once and cleaned up once. The same page remained interactive."
+            }
+          ]
+        },
+        "implementation_task": "POST-FACADE: scoped overlay conformance",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-HTTP-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/2437",
+        "classification": "recurring_feature_request",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2022-06-30T10:08:17Z",
+        "comments": 2,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/3022"
+        ]
+      },
+      "reported_behavior": "GetConnect users request the ability to cancel an individual request independently.",
+      "expected_behavior": "A caller can cancel one request or let its owner cancel active work without affecting sibling requests.",
+      "reproduction_scenario": "Start requests from two owners, cancel one caller or owner, and complete a noncooperative transport.",
+      "demand_or_recurrence": "Two open request threads describe similar needs.",
+      "vf": {
+        "packages": [
+          "vf_http"
+        ],
+        "coverage_status": "already_addressed_and_verified",
+        "current_evidence": [
+          "packages/vf_http/test/request_cancellation_test.dart",
+          "STATUS.md (P3.3)"
+        ],
+        "missing_behavior_or_evidence": "Retain the focused proof and test refresh, retry, and session reset separately.",
+        "requirement": "A caller can cancel one request or let its owner cancel active work without affecting sibling requests.",
+        "regression": {
+          "case_id": "GX-HTTP-01",
+          "assertion": "Assert unaffected sibling delivery and rejection of late local results from the canceled path.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-HTTP: retain request ownership conformance",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-SESSION-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/3153",
+        "classification": "bug_report_and_separate_data_request",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2024-07-25T05:56:46Z",
+        "comments": 0,
+        "reactions": 0,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/2244"
+        ]
+      },
+      "reported_behavior": "The Nav2 example reportedly starts a dashboard controller during logout. A separate request illustrates preserving app-wide preferences during account cleanup.",
+      "expected_behavior": "Account reset fences old work and clears private owned data while retaining application-owned settings.",
+      "reproduction_scenario": "Switch accounts with a pending refresh, private writes, open route and overlay. Return to the old account after new login.",
+      "demand_or_recurrence": "The reports illustrate distinct paths. The complete reset policy is an owner decision.",
+      "vf": {
+        "packages": [
+          "vf_core",
+          "vf_flutter",
+          "vf_router",
+          "vf_http",
+          "vf_storage",
+          "vf_cache"
+        ],
+        "coverage_status": "missing_and_required",
+        "current_evidence": [
+          "docs/designs/vf_ecosystem/concepts_brief.md#account-switch-and-session-reset",
+          "packages/vf_http/test/request_cancellation_test.dart"
+        ],
+        "missing_behavior_or_evidence": "A unified reset coordinator and cross-package accounting remain planned.",
+        "requirement": "Account reset fences old work and clears private owned data while retaining application-owned settings.",
+        "regression": {
+          "case_id": "GX-SESSION-01",
+          "assertion": "Prove pending work is discarded, namespaces stay isolated, no stale controller reactivates, and shared settings remain usable.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test with a controlled session store and provider",
+              "date": "2026-11-29",
+              "test": "packages/v_cli_flutter/test/profile_session_retirement_test.dart:22",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-12.ha0c6m/v_cli_flutter.final.log",
+              "command": "flutter test --no-pub test/profile_session_retirement_test.dart test/full_composition_test.dart --timeout 30s --reporter expanded",
+              "scope": "The lazy PageView retained A’s exact field and draft through a tab roundtrip. At retirement A’s stream emitted stale data and a permission-like error while still subscribed. The owner fenced both, cancelled once, withdrew the private subtree before purge, and disposed the input once. A’s held load completed after B mounted and was suppressed. B lazily opened a distinct empty field, accepted edits, and received its own live error and data controls."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/v_cli_flutter/test/profile_session_retirement_test.dart",
+              "line": 22,
+              "behavior": "The lazy PageView retained A’s exact field and draft through a tab roundtrip. At retirement A’s stream emitted stale data and a permission-like error while still subscribed. The owner fenced both, cancelled once, withdrew the private subtree before purge, and disposed the input once. A’s held load completed after B mounted and was suppressed. B lazily opened a distinct empty field, accepted edits, and received its own live error and data controls."
+            }
+          ]
+        },
+        "implementation_task": "POST-SESSION: coordinated reset and stale result fence",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-THEME-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/1281",
+        "classification": "historical_version_specific_report",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2021-04-04T19:31:56Z",
+        "comments": 25,
+        "reactions": 6,
+        "related_urls": []
+      },
+      "reported_behavior": "A developer reports losing custom fonts and app-bar styling after changing the upstream version.",
+      "expected_behavior": "Application theme mode and native inherited custom theme values reach routed widgets after changes and restart.",
+      "reproduction_scenario": "Use a custom light and dark theme, navigate to a page, change mode, relaunch, and observe both custom values and preference.",
+      "demand_or_recurrence": "Single historical report with a version-specific comparison. Current upstream behavior was not reproduced.",
+      "vf": {
+        "packages": [
+          "vf_flutter"
+        ],
+        "coverage_status": "missing_and_required",
+        "current_evidence": [
+          "docs/designs/vf_ecosystem/concepts_brief.md#application-facade-and-explicit-scopes"
+        ],
+        "missing_behavior_or_evidence": "Application theme preferences and routed reference-app proof are planned.",
+        "requirement": "Application theme mode and native inherited custom theme values reach routed widgets after changes and restart.",
+        "regression": {
+          "case_id": "GX-THEME-01",
+          "assertion": "Verify routed and overlay widgets inherit custom theme data and the app restores its configured mode.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_flutter/test/owned_presentation_test.dart:1072",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-07.jIKLzb/vf_flutter.log",
+              "command": "flutter test --no-pub test/owned_presentation_test.dart --timeout 30s --reporter expanded",
+              "scope": "The hit-testable action in the VF-owned snackbar used the app SnackBarThemeData action color. One tap invoked its handler once and settled with the action close reason."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/vf_flutter/test/owned_presentation_test.dart",
+              "line": 1072,
+              "behavior": "The hit-testable action in the VF-owned snackbar used the app SnackBarThemeData action color. One tap invoked its handler once and settled with the action close reason."
+            }
+          ]
+        },
+        "implementation_task": "POST-FACADE + POST-APP: theme and preferences",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-PERF-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/243",
+        "classification": "historical_benchmark_methodology_challenge",
+        "state": "closed",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2020-06-15T06:26:22Z",
+        "comments": 13,
+        "reactions": 95,
+        "related_urls": []
+      },
+      "reported_behavior": "A community member reports memory measurements differing from published comparative figures.",
+      "expected_behavior": "Comparative claims use equivalent behavior, measurements, and reproducible workload and environment details.",
+      "reproduction_scenario": "Run identical controller, routing or state work with matching build mode, hardware, warmup, disposal boundary and repetitions.",
+      "demand_or_recurrence": "One linked benchmark debate motivates evidence quality, without establishing which framework is faster.",
+      "vf": {
+        "packages": [
+          "benchmarks",
+          "vf_state",
+          "vf_router",
+          "vf_core"
+        ],
+        "coverage_status": "missing_and_required",
+        "current_evidence": [
+          "benchmarks/README.md"
+        ],
+        "missing_behavior_or_evidence": "The repository documents methodology. Reproducible benchmark runs and public results are planned.",
+        "requirement": "Comparative claims use equivalent behavior, measurements, and reproducible workload and environment details.",
+        "regression": {
+          "case_id": "GX-PERF-01",
+          "assertion": "Record exact versions and commands, raw samples, retained resources after teardown, and run-to-run variance.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-QUALITY: reproducible benchmark harness",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-STATE-06",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/1769",
+        "classification": "feature_request_with_discussion",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2021-08-13T09:40:20Z",
+        "comments": 16,
+        "reactions": 14,
+        "related_urls": []
+      },
+      "reported_behavior": "A proposal asks for a convenient listener for side effects such as opening a dialog or navigating, instead of coordinating presentation through a global worker.",
+      "expected_behavior": "A documented scoped reaction can trigger presentation while its owner is active and release pending callbacks at disposal.",
+      "reproduction_scenario": "Observe state from one routed screen, schedule a delayed presentation effect, and remove that route before delivery.",
+      "demand_or_recurrence": "The proposal drew 16 comments. Its syntax is outside VF’s requirements.",
+      "vf": {
+        "packages": [
+          "vf_state",
+          "vf_flutter"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_state/lib/src/vf_controller.dart",
+          "packages/vf_state/test/signal_behavior_test.dart"
+        ],
+        "missing_behavior_or_evidence": "The scoped watcher is present. Delayed UI reactions and ownership with the presentation host need an end-to-end proof.",
+        "requirement": "A documented scoped reaction can trigger presentation while its owner is active and release pending callbacks at disposal.",
+        "regression": {
+          "case_id": "GX-STATE-06",
+          "assertion": "Deliver once while active; cancel an owned delay before closure and prove no late dialog or navigation can affect the next screen.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "macOS Flutter widget test",
+              "date": "2026-11-28",
+              "test": "packages/vf_state/test/reactive_ownership_test.dart:1206",
+              "command": "flutter test --no-pub test/reactive_ownership_test.dart --reporter expanded",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-02.pVBAzn/vf_state.log",
+              "scope": "The nonempty set caused one terminal empty delivery. The callback stopped repeating and scope retirement fenced subsequent pending work."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/vf_state/test/reactive_ownership_test.dart",
+              "line": 1206,
+              "behavior": "The nonempty set caused one terminal empty delivery. The callback stopped repeating and scope retirement fenced subsequent pending work."
+            }
+          ]
+        },
+        "implementation_task": "POST-STATE + POST-FACADE: scoped reactions",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-HTTP-02",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/1374",
+        "classification": "authentication_workflow_request",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2021-04-28T17:13:18Z",
+        "comments": 6,
+        "reactions": 0,
+        "related_urls": []
+      },
+      "reported_behavior": "A developer asks how to exchange a refresh token and describes manually detecting an expired access token before HTTP work.",
+      "expected_behavior": "Coalesce eligible concurrent refreshes in the current session and apply a documented replay policy without crossing reset boundaries.",
+      "reproduction_scenario": "Return concurrent authentication failures, cancel an individual caller, then switch accounts while refresh is pending.",
+      "demand_or_recurrence": "Six comments on the request. Shared refresh semantics are a VF design requirement.",
+      "vf": {
+        "packages": [
+          "vf_http",
+          "vf_core"
+        ],
+        "coverage_status": "missing_and_required",
+        "current_evidence": [
+          "packages/vf_http/README.md",
+          "packages/vf_http/test/request_cancellation_test.dart"
+        ],
+        "missing_behavior_or_evidence": "The request cancellation groundwork is implemented. Refresh coalescing and supported replay are planned.",
+        "requirement": "Coalesce eligible concurrent refreshes in the current session and apply a documented replay policy without crossing reset boundaries.",
+        "regression": {
+          "case_id": "GX-HTTP-02",
+          "assertion": "Prove one refresh for eligible same-session callers, no replay for canceled or stale work, and the documented failure behavior.",
+          "execution": "pending_completion_plan",
+          "runs": [
+            {
+              "status": "pass",
+              "lane": "Dart controlled-adapter test",
+              "date": "2026-11-28",
+              "test": "packages/vf_http/test/session_http_test.dart:124",
+              "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-03.vDBYYL/vf_http.log",
+              "scope": "A refresh rotated the bearer and sent a fresh multipart form with readable replacement bytes. Without a factory the client sent once and reported the typed 401."
+            }
+          ],
+          "source_assertions": [
+            {
+              "path": "packages/vf_http/test/session_http_test.dart",
+              "line": 124,
+              "behavior": "A refresh rotated the bearer and sent a fresh multipart form with readable replacement bytes. Without a factory the client sent once and reported the typed 401."
+            }
+          ]
+        },
+        "implementation_task": "POST-HTTP + POST-SESSION: refresh and replay",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-I18N-02",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/getx/issues/3017",
+        "classification": "localization_bug_report",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2024-01-17T08:52:24Z",
+        "comments": 1,
+        "reactions": 2,
+        "related_urls": [
+          "https://github.com/jonataslaw/getx/issues/1571",
+          "https://github.com/jonataslaw/getx/issues/430"
+        ]
+      },
+      "reported_behavior": "An application reports that separate Simplified and Traditional Chinese variants collapse to one language choice.",
+      "expected_behavior": "Keep distinct script-qualified locales selectable and apply documented fallback without borrowing the other script.",
+      "reproduction_scenario": "Configure zh-Hans-CN and zh-Hant-TW in the same generated consumer. Choose each, then restart with its persisted preference.",
+      "demand_or_recurrence": "An older related script-code issue and a fallback request appear in the sampled results.",
+      "vf": {
+        "packages": [
+          "vf_i18n",
+          "vf_flutter"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_i18n/test/keyed_localization_test.dart",
+          "STATUS.md (P4.6)"
+        ],
+        "missing_behavior_or_evidence": "Current focused tests cover catalog script fallback and sibling exclusion. They do not establish generated choice and persistence for both variants.",
+        "requirement": "Keep distinct script-qualified locales selectable and apply documented fallback without borrowing the other script.",
+        "regression": {
+          "case_id": "GX-I18N-02",
+          "assertion": "Verify both variants are visible and translated after switching and restoring a saved locale. Preserve the Arabic RTL acceptance.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-I18N: locale selection and persistence",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-CLI-05",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/get_cli/issues/146",
+        "classification": "recurring_interactive_stall_report",
+        "state": "open",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2021-12-13T16:03:42Z",
+        "comments": 27,
+        "reactions": 4,
+        "related_urls": [
+          "https://github.com/jonataslaw/get_cli/issues/160"
+        ]
+      },
+      "reported_behavior": "An interactive create prompt reportedly stalls at the organization field. Another thread reports a stall after entering a project name.",
+      "expected_behavior": "Interactive creation handles cancel, EOF and invalid input. Noninteractive creation returns an actionable outcome with no prompt reads.",
+      "reproduction_scenario": "Drive a terminal prompt through cancellation and EOF, then run creation in a process with stdin closed.",
+      "demand_or_recurrence": "The two open reports had 27 and 16 comments in the follow-up snapshot. Their reported triggers differ.",
+      "vf": {
+        "packages": [
+          "vf_cli"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_cli/lib/src/commands/create_command.dart",
+          "packages/vf_cli/test/cli_runner_test.dart"
+        ],
+        "missing_behavior_or_evidence": "The current command takes explicit arguments. The wizard and cross-host input failure evidence are pending.",
+        "requirement": "Interactive creation handles cancel, EOF and invalid input. Noninteractive creation returns an actionable outcome with no prompt reads.",
+        "regression": {
+          "case_id": "GX-CLI-05",
+          "assertion": "Verify bounded completion, no writes before acceptance, and stable JSON without prompts across the declared CLI hosts.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-CLI: Quick Start and prompt/automation parity",
+        "milestone": "VF framework completion",
+        "priority": "P0"
+      }
+    },
+    {
+      "id": "GX-STORE-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/get_storage/issues/23",
+        "classification": "historical_persistence_failure_report",
+        "state": "closed",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2020-09-13T19:18:05Z",
+        "comments": 2,
+        "reactions": 3,
+        "related_urls": []
+      },
+      "reported_behavior": "A report describes unreadable private storage persisting after an interrupted debug session and restart.",
+      "expected_behavior": "An interrupted or corrupt persisted write has a documented, bounded recovery outcome and never silently leaks another namespace.",
+      "reproduction_scenario": "Seed valid account data and a partial or malformed record, interrupt a write, and restart the consumer.",
+      "demand_or_recurrence": "Historical closed report. The audit does not establish its cause or persistence in current upstream.",
+      "vf": {
+        "packages": [
+          "vf_storage",
+          "vf_cache",
+          "sync workstream"
+        ],
+        "coverage_status": "partially_addressed",
+        "current_evidence": [
+          "packages/vf_storage/test/storage_adapter_test.dart",
+          "packages/vf_storage/test/storage_privacy_test.dart"
+        ],
+        "missing_behavior_or_evidence": "Focused serializer and namespace behavior exist. Actual durable journal interruption and recovery need a backend and runtime evidence.",
+        "requirement": "An interrupted or corrupt persisted write has a documented, bounded recovery outcome and never silently leaks another namespace.",
+        "regression": {
+          "case_id": "GX-STORE-01",
+          "assertion": "Verify a visible typed failure or recovery, valid surviving records, and no cross-account reads or unintended replay.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-STORAGE + POST-SYNC: persistence recovery",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    },
+    {
+      "id": "GX-TEST-01",
+      "upstream": {
+        "url": "https://github.com/jonataslaw/get_storage/issues/37",
+        "classification": "test_setup_and_isolation_report",
+        "state": "closed",
+        "merged": null,
+        "checked_at": "2026-11-26",
+        "created_at": "2020-12-08T02:46:54Z",
+        "comments": 13,
+        "reactions": 0,
+        "related_urls": []
+      },
+      "reported_behavior": "A developer reports difficulty testing controllers together with a shared preferences-style store.",
+      "expected_behavior": "Support independent test runtimes and explicit injectable storage capabilities without changing a process-wide active runtime.",
+      "reproduction_scenario": "Start two parallel test runtimes with distinct storage fakes and namespaces, mutate both and dispose one.",
+      "demand_or_recurrence": "Historical closed thread had 13 comments and concerns usage and tests rather than a reproduced upstream defect.",
+      "vf": {
+        "packages": [
+          "vf_testing",
+          "vf_storage",
+          "vf_core"
+        ],
+        "coverage_status": "implemented_requires_verification",
+        "current_evidence": [
+          "packages/vf_testing/lib/src/test_runtime.dart",
+          "packages/vf_storage/test/storage_privacy_test.dart"
+        ],
+        "missing_behavior_or_evidence": "Isolated test runtime and explicit overrides exist. Combined parallel adapter and future facade behavior needs verification.",
+        "requirement": "Support independent test runtimes and explicit injectable storage capabilities without changing a process-wide active runtime.",
+        "regression": {
+          "case_id": "GX-TEST-01",
+          "assertion": "Verify no value or observer crosses test boundaries, disposing one leaves the other usable, and a fake can be injected via the public contract.",
+          "execution": "pending_completion_plan"
+        },
+        "implementation_task": "POST-TESTING: independently configured consumer test runtimes",
+        "milestone": "VF framework completion",
+        "priority": "P1"
+      }
+    }
+  ],
+  "sample": {
+    "method": "GitHub issue search sorted by comments descending with a limit of seven per query; issue and PR detail consulted directly for included findings.",
+    "queries": [
+      {
+        "bucket": "lifecycle_old_open",
+        "query": "repo:jonataslaw/getx is:issue is:open controller dispose created:2020-01-01..2022-12-31",
+        "index_results": 7
+      },
+      {
+        "bucket": "navigation_older_closed",
+        "query": "repo:jonataslaw/getx is:issue is:closed nested navigator created:2020-01-01..2023-12-31",
+        "index_results": 7
+      },
+      {
+        "bucket": "navigation_recent_open",
+        "query": "repo:jonataslaw/getx is:issue is:open deep link created:>=2024-01-01",
+        "index_results": 6
+      },
+      {
+        "bucket": "state_requests",
+        "query": "repo:jonataslaw/getx is:issue \"rebuild\" reactions:>=1",
+        "index_results": 7
+      },
+      {
+        "bucket": "platforms",
+        "query": "repo:jonataslaw/getx is:issue Flutter compatibility created:>=2024-01-01",
+        "index_results": 7
+      },
+      {
+        "bucket": "i18n",
+        "query": "repo:jonataslaw/getx is:issue localization reactions:>=1",
+        "index_results": 7
+      },
+      {
+        "bucket": "cli_old",
+        "query": "repo:jonataslaw/get_cli is:issue is:closed create created:2020-01-01..2023-12-31",
+        "index_results": 7
+      },
+      {
+        "bucket": "cli_open",
+        "query": "repo:jonataslaw/get_cli is:issue is:open create created:>=2024-01-01",
+        "index_results": 7
+      },
+      {
+        "bucket": "cli_generators",
+        "query": "repo:jonataslaw/get_cli is:issue generator",
+        "index_results": 7
+      }
+    ],
+    "total_index_results": 62,
+    "unique_index_urls": 55,
+    "discussions_indexed": 15,
+    "discussion_threads_read_by_lead": 8,
+    "independent_runtime": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "agent_id": "7fb0e4bf-abef-4a86-8503-7e244c161b0f",
+      "topic_queries": 23,
+      "unique_issue_and_pr_summaries": 82,
+      "getx_issue_details": 42,
+      "getx_pr_details": 14,
+      "getstorage_issue_details": 9
+    },
+    "independent_cli": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon",
+      "agent_id": "bb307bb5-980e-471e-bd25-616b9923e6c9",
+      "get_cli_open_issue_titles": 126,
+      "get_cli_closed_issue_titles": 85,
+      "get_cli_issue_details": 31,
+      "get_cli_pr_details": 8,
+      "get_cli_source_files": 19
+    },
+    "overlap_note": "Lead and independent samples overlap. Counts are per lane and cumulative counts should not be inferred.",
+    "independent_developer_experience": {
+      "provider": "grok",
+      "model": "grok-4.7",
+      "agent_id": "d6fc2e23-1033-4ca7-8d74-3d315de81b17",
+      "time_windows": 4,
+      "getx_discussion_entries_sampled": 8,
+      "stack_exchange_question_titles_sampled": 10,
+      "comparators": [
+        "Flutter official state and navigation docs",
+        "Riverpod",
+        "Bloc",
+        "provider",
+        "GoRouter"
+      ],
+      "limits": "Discussion reading depth varied. Some documentation and Reddit pages were inaccessible."
+    },
+    "follow_up": {
+      "method": "Four topic searches for workers, testing, localization and storage; nine direct issue records in GetX, Get CLI and GetStorage; mapped six distinct behaviors and added a related CLI syntax case.",
+      "topic_summary_results": {
+        "workers": 3,
+        "testing": 0,
+        "localization": 3,
+        "storage": 0
+      },
+      "direct_issue_records": 9,
+      "scope_note": "Targeted follow-up used alongside the previously recorded independent reports. Empty search buckets do not establish that the project has no reports on those topics."
+    }
+  },
+  "pilot_review": "docs/research/getx-open-issues-pilot.json"
+}

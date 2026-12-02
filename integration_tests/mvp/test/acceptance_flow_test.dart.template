@@ -1,0 +1,212 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:vf_acceptance/acceptance_app.dart';
+import 'package:vf_acceptance/acceptance_flow.dart';
+import 'package:vf_acceptance/framework/vf.dart';
+
+import 'acceptance_test_actions.dart';
+import 'acceptance_test_transport.dart';
+
+void main() {
+  setUp(() {
+    final previous = SharedPreferencesAsyncPlatform.instance;
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    addTearDown(() {
+      SharedPreferencesAsyncPlatform.instance = previous;
+    });
+  });
+
+  testWidgets('the full starter owns repeated routes, requests and retention', (
+    tester,
+  ) async {
+    final transport = AcceptanceTestTransport();
+    final flow = AcceptanceFlow(settings: _settings, testAdapter: transport);
+    await tester.pumpWidget(AcceptanceApp(flow: flow));
+    await tester.pumpAndSettle();
+    expect(find.text('Environment: dev'), findsOneWidget);
+    expect(find.text('Transport: host test adapter'), findsOneWidget);
+    final bootstrap = flow.bootstrap;
+    final session = flow.session;
+    final diagnostics = bootstrap.diagnostics;
+    final startup = await _events(diagnostics);
+    expect(
+      startup
+          .where((event) => event.operation == 'module_ready')
+          .map((event) => event.moduleId),
+      unorderedEquals([
+        'state',
+        'router',
+        'http',
+        'storage',
+        'cache',
+        'i18n',
+        'p34',
+      ]),
+    );
+
+    await tapControl(tester, 'Save fixture data');
+    expect(find.text('Preference: saved'), findsOneWidget);
+    expect(find.text('Cache: retained'), findsOneWidget);
+    expect(find.text('Session: active'), findsOneWidget);
+    expect(find.text('Native session: unavailable'), findsOneWidget);
+
+    await tapControl(tester, 'Check endpoint');
+    expect(find.text('HTTP: verified dev interceptor'), findsOneWidget);
+    await tapControl(tester, 'Try guarded detail');
+    expect(find.text('Guard: returned to home'), findsOneWidget);
+    expect(flow.liveControllers, 0);
+    expect(
+      (await _events(diagnostics)).map((event) => event.operation),
+      contains('guard_denied'),
+    );
+    await tapControl(tester, 'Push detail');
+    expect(find.text('Detail: same'), findsOneWidget);
+    expect(find.text('Source: push'), findsOneWidget);
+    expect(find.text('Arguments: in-memory'), findsOneWidget);
+    final first = flow.lastControllerScope!;
+    final nested = VfScopeBinding.of(tester.element(find.text('Detail: same')))
+        .openChild();
+    var nestedDisposals = 0;
+    nested.own(Object(), dispose: (_) => nestedDisposals++);
+    await tapControl(tester, 'Increment');
+    expect(find.text('Count: 1'), findsOneWidget);
+
+    await tapControl(tester, 'Push identical detail');
+    final second = flow.lastControllerScope!;
+    expect(second, isNot(first));
+    expect(flow.liveControllers, 2);
+    expect(find.text('Count: 0'), findsOneWidget);
+    await tapControl(tester, 'Start held request');
+    expect(find.text('Held request: waiting'), findsOneWidget);
+    await tapControl(tester, 'Check held request');
+    expect(find.text('Held request: confirmed'), findsOneWidget);
+    await tapControl(tester, 'Pop with result');
+    expect(find.text('Count: 1'), findsOneWidget);
+    expect(find.text('Result: detail-ok'), findsOneWidget);
+    expect(find.text('Held outcome: http_cancelled'), findsOneWidget);
+    expect(flow.liveControllers, 1);
+    expect(flow.disposedControllers, 1);
+    expect(nested.isOpen, isTrue);
+    expect(nestedDisposals, 0);
+    expect(transport.lateResponseCompleted, isFalse);
+
+    await tapControl(tester, 'Check endpoint');
+    expect(find.text('HTTP: verified dev interceptor'), findsOneWidget);
+    await tapControl(tester, 'Release held request');
+    expect(transport.lateResponseCompleted, isTrue);
+    expect(find.text('Held outcome: http_cancelled'), findsOneWidget);
+    expect(find.text('Late write: suppressed'), findsOneWidget);
+    expect(find.text('Count: 1'), findsOneWidget);
+    await tapControl(tester, 'Pop with result');
+    expect(flow.liveControllers, 0);
+    expect(flow.disposedControllers, 2);
+    expect(nested.isOpen, isFalse);
+    expect(nestedDisposals, 1);
+    await tapControl(tester, 'Read fixture data');
+    expect(find.text('Preference: saved'), findsOneWidget);
+    expect(find.text('Cache: retained'), findsOneWidget);
+    expect(session.isOpen, isTrue);
+
+    await tapControl(tester, 'Use Arabic');
+    final fallback = find.text('Fallback label');
+    expect(find.text('مرحبًا'), findsOneWidget);
+    expect(fallback, findsOneWidget);
+    expect(Directionality.of(tester.element(fallback)), TextDirection.rtl);
+    await tapControl(tester, 'Use English');
+    expect(Directionality.of(tester.element(fallback)), TextDirection.ltr);
+
+    await tapControl(tester, 'Open URL detail');
+    expect(find.text('Detail: same'), findsOneWidget);
+    expect(find.text('Source: link'), findsOneWidget);
+    expect(find.text('Arguments: none'), findsOneWidget);
+    expect(find.text('Count: 0'), findsOneWidget);
+    await tapControl(tester, 'Go home');
+    final events = await _events(diagnostics);
+    expect(
+      events.map((event) => event.operation),
+      contains('http_request_cancelled'),
+    );
+    expect(
+      events.map((event) => event.operation),
+      contains('late_write_suppressed'),
+    );
+    expect(
+      events.map((event) => event.operation),
+      contains('controller_disposed'),
+    );
+    expect(
+      events.map((event) => event.data.toString()).join(),
+      isNot(contains('p34-fixture')),
+    );
+
+    await tapControl(tester, 'Stop runtime');
+    expect(find.text('Runtime: stopped'), findsOneWidget);
+    expect(bootstrap.runtime.root.isOpen, isFalse);
+    expect(session.isOpen, isFalse);
+    expect(flow.http.isClosed, isTrue);
+    expect(transport.closed, isTrue);
+    expect(flow.preferences.isClosed, isTrue);
+    expect(flow.nativeStorage.isClosed, isTrue);
+    expect(() => flow.cache.read('p34_cache'), throwsStateError);
+    expect(tester.takeException(), isNull);
+  }, variant: const TargetPlatformVariant({TargetPlatform.linux}));
+
+  testWidgets('Cupertino touch gestures retain or dispose the held route', (
+    tester,
+  ) async {
+    final flow = AcceptanceFlow(
+      settings: _settings,
+      testAdapter: AcceptanceTestTransport(),
+    );
+    await tester.pumpWidget(AcceptanceApp(flow: flow));
+    await tester.pumpAndSettle();
+    await tapControl(tester, 'Push detail');
+    final owner = flow.lastControllerScope;
+    final navigator = Navigator.of(tester.element(find.text('Detail: same')));
+    await tapControl(tester, 'Start held request');
+    await tapControl(tester, 'Check held request');
+    expect(find.text('Held request: confirmed'), findsOneWidget);
+
+    await performIosSwipe(tester, navigator, commit: false);
+    expect(find.text('Scope: $owner'), findsOneWidget);
+    expect(find.text('Held outcome: none'), findsOneWidget);
+    expect(flow.disposedControllers, 0);
+
+    await performIosSwipe(tester, navigator, commit: true);
+    expect(find.text('Held outcome: http_cancelled'), findsOneWidget);
+    expect(flow.disposedControllers, 1);
+    await tapControl(tester, 'Release held request');
+    expect(find.text('Late write: suppressed'), findsOneWidget);
+    await tapControl(tester, 'Stop runtime');
+    expect(find.text('Runtime: stopped'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+}
+
+const _settings = VfStarterConfig(
+  environment: 'dev',
+  appName: 'Fixture host test',
+  apiUrl: 'http://127.0.0.1:9840',
+  webOrigin: 'http://localhost:9800',
+  storageNamespace: 'p34_host_test',
+  logLevel: 'error',
+  inspectionEnabled: true,
+);
+
+Future<List<VfDiagnosticEvent>> _events(VfDiagnostics diagnostics) async {
+  final result = <VfDiagnosticEvent>[];
+  var after = 0;
+  while (true) {
+    final page = await diagnostics.readEvents(
+      sessionId: diagnostics.identity.sessionId,
+      after: after,
+    );
+    result.addAll(page.events);
+    final next = page.nextSequence;
+    if (next == null || next <= after) return result;
+    after = next;
+  }
+}

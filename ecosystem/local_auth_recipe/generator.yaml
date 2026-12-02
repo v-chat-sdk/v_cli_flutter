@@ -1,0 +1,371 @@
+# The v1 catalog reads this descriptor and its inline templates.
+schemaVersion: 1
+id: ecosystem.local-auth
+inputs: {}
+requiredCapabilities: [navigation, navigation.flutter_mount, state]
+targets: [android, ios, web]
+operations:
+  - type: file.create
+    path: lib/features/device_auth/device_auth.dart
+    template: |
+      /// A route-owned device authentication capability.
+      abstract interface class DeviceAuth {
+        /// Whether this platform offers a device authentication implementation.
+        bool get isAvailable;
+
+        /// [isOwnerActive] is checked again before opening a native prompt.
+        Future<DeviceAuthResult> authenticate({
+          required bool Function() isOwnerActive,
+        });
+
+        /// Cancels work owned by this instance, when supported.
+        Future<void> cancel();
+      }
+
+      enum DeviceAuthResult {
+        idle,
+        verifying,
+        busy,
+        verified,
+        rejected,
+        canceled,
+        unsupported,
+        unavailable,
+        needsEnrollment,
+        lockedOut,
+        failed,
+      }
+  - type: file.create
+    path: lib/features/device_auth/device_auth_controller.dart
+    template: |
+      import '../../framework/vf.dart';
+      import 'device_auth.dart';
+
+      final class DeviceAuthController extends VfController {
+        DeviceAuthController(this._auth) {
+          _result = ownSignal(
+            (_auth.isAvailable ? DeviceAuthResult.idle : DeviceAuthResult.unsupported)
+                .obs,
+          );
+        }
+
+        final DeviceAuth _auth;
+        late final FlutterSignal<DeviceAuthResult> _result;
+        ReadonlySignal<DeviceAuthResult> get result => _result;
+
+        Future<void> authenticate() async {
+          if (!isInitialized ||
+              !_auth.isAvailable ||
+              _result.peek() == DeviceAuthResult.verifying ||
+              !writeIfActive(_result, DeviceAuthResult.verifying)) {
+            return;
+          }
+          try {
+            final result = await _auth.authenticate(isOwnerActive: () => isActive);
+            writeIfActive(_result, result);
+          } on Exception {
+            writeIfActive(_result, DeviceAuthResult.failed);
+          }
+        }
+
+        @override
+        Future<void> onDispose() => _auth.cancel();
+      }
+  - type: file.create
+    path: lib/features/device_auth/device_auth_for_platform.dart
+    template: |
+      import 'device_auth.dart';
+      import 'device_auth_prompt_gate.dart';
+      import 'unsupported_device_auth.dart'
+          if (dart.library.io) 'native_device_auth.dart'
+          as platform;
+
+      /// Selects the current platform's implementation.
+      DeviceAuth deviceAuthForPlatform({required DeviceAuthPromptGate promptGate}) =>
+          platform.createPlatformDeviceAuth(promptGate);
+  - type: file.create
+    path: lib/features/device_auth/device_auth_page.dart
+    template: |
+      import 'package:flutter/foundation.dart' show kIsWeb;
+      import 'package:material_ui/material_ui.dart';
+
+      import '../../framework/vf.dart';
+      import 'device_auth.dart';
+      import 'device_auth_controller.dart';
+
+      final class DeviceAuthPage extends StatelessWidget {
+        const DeviceAuthPage({super.key, required this.controller});
+
+        final DeviceAuthController controller;
+
+        @override
+        Widget build(BuildContext context) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Device authentication')),
+            body: Center(
+              child: VfWatch(
+                builder: (_) {
+                  final result = controller.result.value;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_message(result)),
+                      FilledButton(
+                        onPressed:
+                            result == DeviceAuthResult.unsupported ||
+                                result == DeviceAuthResult.verifying
+                            ? null
+                            : controller.authenticate,
+                        child: const Text('Verify on this device'),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          );
+        }
+      }
+
+      String _message(DeviceAuthResult result) => switch (result) {
+        DeviceAuthResult.idle => 'Confirm your identity with your device.',
+        DeviceAuthResult.verifying => 'Waiting for device authentication.',
+        DeviceAuthResult.busy => 'Device authentication is already in progress.',
+        DeviceAuthResult.verified => 'Device authentication succeeded.',
+        DeviceAuthResult.rejected => 'Device authentication was unsuccessful.',
+        DeviceAuthResult.canceled => 'Device authentication was canceled.',
+        DeviceAuthResult.unsupported =>
+          kIsWeb
+              ? 'Device authentication is unavailable on Web.'
+              : 'Device authentication is unavailable on this platform.',
+        DeviceAuthResult.unavailable =>
+          'Device authentication is currently unavailable.',
+        DeviceAuthResult.needsEnrollment =>
+          'Set up device authentication in your system settings.',
+        DeviceAuthResult.lockedOut =>
+          'Device authentication is locked. Try again later.',
+        DeviceAuthResult.failed => 'Device authentication could not be completed.',
+      };
+  - type: file.create
+    path: lib/features/device_auth/device_auth_prompt_gate.dart
+    template: |
+      /// Share one gate among route entries that use the same native plugin.
+      final class DeviceAuthPromptGate {
+        bool _prompting = false;
+
+        bool tryAcquire() {
+          if (_prompting) return false;
+          _prompting = true;
+          return true;
+        }
+
+        void release() => _prompting = false;
+      }
+  - type: file.create
+    path: lib/features/device_auth/device_auth_route.dart
+    template: |
+      import 'package:material_ui/material_ui.dart';
+
+      import '../../framework/vf.dart';
+      import 'device_auth.dart';
+      import 'device_auth_controller.dart';
+      import 'device_auth_page.dart';
+
+      /// A typed destination that can be added to the app's public route list.
+      final class DeviceAuthRoute extends VfRoute<void> {
+        const DeviceAuthRoute() : super(name: routeName);
+
+        static const routeName = 'device_auth';
+        static const routePath = '/device-auth';
+        static const _controllerKey = VfKey<DeviceAuthController>(
+          qualifier: 'device_auth.controller',
+        );
+
+        @override
+        Uri get uri => Uri(path: routePath);
+
+        static VfRouteDefinition definition({
+          required DeviceAuth Function() createDeviceAuth,
+        }) => VfRouteDefinition.typed<Null, Null, void>(
+          path: routePath,
+          name: routeName,
+          urlCodec: (encode: (_) => Uri(path: routePath), decode: _decodeUrl),
+          memoryCodec: (
+            encode: (_) => null,
+            decode: _decodeMemory,
+            fromUrl: () => null,
+          ),
+          decodeResult: (_) => throw const FormatException('Expected no result.'),
+          registrations: (_, _) => [
+            VfController.registration<DeviceAuthController>(
+              _controllerKey,
+              (_) => DeviceAuthController(createDeviceAuth()),
+              bindingId: 'device_auth.controller',
+            ),
+          ],
+          builder: (context, scope, _, _, _) => VfWatch.owned(
+            scope: scope,
+            controllerKey: _controllerKey,
+            visibility: VfRouteVisibility.of(context),
+            loading: (_) => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => const Center(child: Text('Could not load this page.')),
+            builder: (_, controller) => DeviceAuthPage(controller: controller),
+          ),
+        );
+
+        static Null _decodeUrl(Uri uri) {
+          if (uri.path != routePath || uri.hasQuery || uri.hasFragment) {
+            throw const FormatException('Expected the device authentication path.');
+          }
+          return null;
+        }
+
+        static Null _decodeMemory(Object? value) {
+          if (value != null) {
+            throw const FormatException(
+              'Expected no device authentication arguments.',
+            );
+          }
+          return null;
+        }
+      }
+  - type: file.create
+    path: lib/features/device_auth/native_device_auth.dart
+    template: |
+      import 'package:flutter/foundation.dart';
+      import 'package:flutter/services.dart';
+      import 'package:local_auth/local_auth.dart';
+
+      import 'device_auth.dart';
+      import 'device_auth_prompt_gate.dart';
+      import 'unsupported_device_auth.dart';
+
+      DeviceAuth createPlatformDeviceAuth(
+        DeviceAuthPromptGate promptGate, {
+        LocalAuthentication Function()? createLocalAuthentication,
+      }) {
+        return switch (defaultTargetPlatform) {
+          TargetPlatform.android ||
+          TargetPlatform.iOS ||
+          TargetPlatform.macOS ||
+          TargetPlatform.windows => NativeDeviceAuth(
+            (createLocalAuthentication ?? LocalAuthentication.new)(),
+            promptGate,
+          ),
+          TargetPlatform.fuchsia ||
+          TargetPlatform.linux => const UnsupportedDeviceAuth(),
+        };
+      }
+
+      /// Adapts the public local_auth API behind an injectable capability.
+      final class NativeDeviceAuth implements DeviceAuth {
+        NativeDeviceAuth(this._plugin, this._promptGate);
+
+        final LocalAuthentication _plugin;
+        final DeviceAuthPromptGate _promptGate;
+        bool _pending = false;
+        bool _canceled = false;
+        bool _prompting = false;
+        Future<void>? _stopping;
+
+        @override
+        bool get isAvailable => true;
+
+        @override
+        Future<DeviceAuthResult> authenticate({
+          required bool Function() isOwnerActive,
+        }) async {
+          bool retired() => _canceled || !isOwnerActive();
+          if (retired()) return DeviceAuthResult.canceled;
+          if (_pending) return DeviceAuthResult.busy;
+          _pending = true;
+          try {
+            final supported = await _plugin.isDeviceSupported();
+            if (retired()) return DeviceAuthResult.canceled;
+            if (!supported) return DeviceAuthResult.unavailable;
+            if (!_promptGate.tryAcquire()) return DeviceAuthResult.busy;
+            _prompting = true;
+            final verified = await _plugin.authenticate(
+              localizedReason: 'Confirm your identity to continue.',
+            );
+            if (retired()) return DeviceAuthResult.canceled;
+            return verified ? DeviceAuthResult.verified : DeviceAuthResult.rejected;
+          } on LocalAuthException catch (error) {
+            if (retired()) return DeviceAuthResult.canceled;
+            return switch (error.code) {
+              LocalAuthExceptionCode.userCanceled ||
+              LocalAuthExceptionCode.systemCanceled ||
+              LocalAuthExceptionCode.userRequestedFallback ||
+              LocalAuthExceptionCode.timeout => DeviceAuthResult.canceled,
+              LocalAuthExceptionCode.noCredentialsSet ||
+              LocalAuthExceptionCode.noBiometricsEnrolled =>
+                DeviceAuthResult.needsEnrollment,
+              LocalAuthExceptionCode.uiUnavailable ||
+              LocalAuthExceptionCode.noBiometricHardware ||
+              LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable =>
+                DeviceAuthResult.unavailable,
+              LocalAuthExceptionCode.temporaryLockout ||
+              LocalAuthExceptionCode.biometricLockout => DeviceAuthResult.lockedOut,
+              _ => DeviceAuthResult.failed,
+            };
+          } on MissingPluginException {
+            return retired()
+                ? DeviceAuthResult.canceled
+                : DeviceAuthResult.unavailable;
+          } on PlatformException {
+            return retired() ? DeviceAuthResult.canceled : DeviceAuthResult.failed;
+          } finally {
+            try {
+              final stopping = _stopping;
+              if (stopping != null) await stopping;
+            } finally {
+              if (_prompting) _promptGate.release();
+              _stopping = null;
+              _pending = false;
+              _canceled = false;
+              _prompting = false;
+            }
+          }
+        }
+
+        @override
+        Future<void> cancel() async {
+          if (!_pending || _canceled) return;
+          _canceled = true;
+          if (_prompting) await (_stopping ??= _stopPrompt());
+        }
+
+        Future<void> _stopPrompt() async {
+          try {
+            await _plugin.stopAuthentication();
+          } on Exception {
+            // The owner already fenced this result. Some hosts cannot stop a prompt.
+          }
+        }
+      }
+  - type: file.create
+    path: lib/features/device_auth/unsupported_device_auth.dart
+    template: |
+      import 'device_auth.dart';
+      import 'device_auth_prompt_gate.dart';
+
+      DeviceAuth createPlatformDeviceAuth(DeviceAuthPromptGate _) =>
+          const UnsupportedDeviceAuth();
+
+      final class UnsupportedDeviceAuth implements DeviceAuth {
+        const UnsupportedDeviceAuth();
+
+        @override
+        bool get isAvailable => false;
+
+        @override
+        Future<DeviceAuthResult> authenticate({
+          required bool Function() isOwnerActive,
+        }) async => DeviceAuthResult.unsupported;
+
+        @override
+        Future<void> cancel() async {}
+      }
+  - type: dependency.propose
+    package: local_auth
+    constraint: '^3.0.0'

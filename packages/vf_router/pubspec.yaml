@@ -1,0 +1,25 @@
+name: vf_router
+description: Typed navigation, route scopes, guards, and route lifecycle for V CLI Flutter.
+version: 0.1.0-dev.1
+repository: https://github.com/v-chat-sdk/v_cli_flutter/tree/main/packages/vf_router
+issue_tracker: https://github.com/v-chat-sdk/v_cli_flutter/issues
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: ^18.1.4
+  vf_contracts: ^0.1.0-dev.1
+  vf_core: ^0.1.0-dev.1
+  vf_flutter: ^0.1.0-dev.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  lints: 6.1.0
+  flutter_test:
+    sdk: flutter
+  vf_testing: ^0.1.0-dev.1

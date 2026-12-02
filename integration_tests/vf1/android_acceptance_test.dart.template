@@ -1,0 +1,138 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:vf_release_flow/features/checks/checks_page.dart';
+import 'package:vf_release_flow/features/checks/checks_route.dart';
+import 'package:vf_release_flow/framework/vf.dart';
+
+import 'vf_android_fixture/framework_journey.dart' as commerce;
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  commerce.main();
+
+  test('Android loopback HTTP and native preferences are isolated', () async {
+    final app = await startVf();
+    addTearDown(app.close);
+    expect(app.config.activeEnvironment.name, 'dev');
+    expect(app.config.effectiveNamespace, contains('_dev'));
+    final nonce = DateTime.now().microsecondsSinceEpoch.toString();
+    final dev = VfPreferencesAdapter(
+      namespace: VfStorageNamespace(
+        appId: 'com.example.vf.android.fixture',
+        environment: 'dev',
+        namespace: nonce,
+      ),
+    );
+    final staging = VfPreferencesAdapter(
+      namespace: VfStorageNamespace(
+        appId: 'com.example.vf.android.fixture',
+        environment: 'staging',
+        namespace: nonce,
+      ),
+    );
+    addTearDown(() async {
+      await dev.remove('marker');
+      await staging.remove('marker');
+    });
+    await dev.write('marker', 'synthetic-dev');
+    expect(await staging.read('marker'), isNull);
+    await staging.write('marker', 'synthetic-staging');
+    expect(await dev.read('marker'), 'synthetic-dev');
+    expect(await staging.read('marker'), 'synthetic-staging');
+
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final received = Completer<String>();
+    final subscription = server.listen((request) async {
+      received.complete('${request.method} ${request.uri.path}');
+      request.response
+        ..headers.contentType = ContentType.json
+        ..write('{"accepted":true}');
+      await request.response.close();
+    });
+    addTearDown(subscription.cancel);
+    final client = await app.runtime.root.findAsync(
+      VfOfficialModuleSet.httpKey,
+    );
+    final result = await client
+        .request('GET', Uri.http('127.0.0.1:${server.port}', '/fixture'))
+        .timeout(const Duration(seconds: 5));
+    expect(await received.future, 'GET /fixture');
+    expect(result.statusCode, HttpStatus.ok);
+    expect(result.data, {'accepted': true});
+  });
+
+  testWidgets('generated route owns its controller and live diagnostics', (
+    tester,
+  ) async {
+    final app = (await tester.runAsync(startVf))!;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await app.close();
+    });
+    final (mount, router) = (await tester.runAsync(() async {
+      return (
+        await app.runtime.require(VfFlutterCapabilities.routerMount),
+        await app.runtime.root.findAsync(VfOfficialModuleSet.routerKey),
+      );
+    }))!;
+    final observed = <VfNavigationEvent>[];
+    final listener = router.events.listen(observed.add);
+    addTearDown(listener.cancel);
+    await tester.pumpWidget(
+      MaterialApp.router(routerConfig: mount.routerConfig),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Environment: dev'), findsOneWidget);
+
+    final completed = router.pushTyped(const ChecksRoute());
+    await tester.pumpAndSettle();
+    final controller = tester
+        .widget<ChecksPage>(find.byType(ChecksPage))
+        .controller;
+    expect(controller.isActive, isTrue);
+    expect(find.text('Count: 0'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Increment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Count: 1'), findsOneWidget);
+    final popped = router.pop<void>();
+    await tester.pumpAndSettle();
+    expect(await popped, isTrue);
+    await completed;
+    expect(controller.isDisposed, isTrue);
+    expect(find.byType(ChecksPage), findsNothing);
+    expect(find.text('Environment: dev'), findsOneWidget);
+    final routeEvents = observed.where(
+      (row) => row.route.name == ChecksRoute.routeName,
+    );
+    final entered = routeEvents.singleWhere(
+      (row) => row.phase == VfNavigationPhase.entered,
+    );
+    final removed = routeEvents.singleWhere(
+      (row) => row.phase == VfNavigationPhase.removed,
+    );
+    expect(removed.instanceId, entered.instanceId);
+
+    final diagnostics = app.diagnostics as VfDiagnosticRegistry;
+    expect(diagnostics.identity.environment, 'dev');
+    expect(diagnostics.identity.role?.name, 'development');
+    final page = diagnostics.readEventPage(
+      identity: diagnostics.identity,
+      limit: 100,
+    );
+    expect(page.identity, diagnostics.identity);
+    final operations = page.events
+        .where(
+          (event) =>
+              event.category == 'navigation' &&
+              event.traceId == entered.instanceId,
+        )
+        .map((event) => event.operation);
+    expect(operations, containsAllInOrder(['entered', 'removed']));
+  });
+}

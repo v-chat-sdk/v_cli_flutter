@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Counter (Development — Web)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=config/.env.dev",
+        "--web-hostname=127.0.0.1",
+        "--web-port=5171",
+        "--dart-define=VF_WEB_ORIGIN=http://127.0.0.1:5171"
+      ]
+    },
+    {
+      "name": "Counter (Staging — Web)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=config/.env.staging",
+        "--web-hostname=localhost",
+        "--web-port=5172",
+        "--dart-define=VF_WEB_ORIGIN=http://localhost:5172"
+      ]
+    },
+    {
+      "name": "Counter (Production — Web)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=config/.env.prod",
+        "--web-hostname=::1",
+        "--web-port=5173",
+        "--dart-define=VF_WEB_ORIGIN=http://[::1]:5173"
+      ]
+    }
+  ]
+}

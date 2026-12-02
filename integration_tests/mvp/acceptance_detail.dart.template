@@ -1,0 +1,94 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'acceptance_controller.dart';
+import 'acceptance_flow.dart';
+import 'acceptance_home.dart'
+    show acceptanceButton, requestButtons, scenarioStatus;
+import 'framework/vf.dart';
+
+final class AcceptanceDetail extends StatefulWidget {
+  const AcceptanceDetail({
+    super.key,
+    required this.flow,
+    required this.owner,
+    required this.route,
+  });
+
+  final AcceptanceFlow flow;
+  final VfScope owner;
+  final VfRoute route;
+
+  @override
+  State<AcceptanceDetail> createState() => _AcceptanceDetailState();
+}
+
+final class _AcceptanceDetailState extends State<AcceptanceDetail> {
+  late final _controller = widget.owner.resolve(AcceptanceFlow.controllerKey);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('VF detail'),
+      automaticallyImplyLeading: false,
+    ),
+    body: SafeArea(
+      child: FutureBuilder<AcceptanceController>(
+        future: _controller,
+        builder: (_, snapshot) {
+          if (snapshot.hasError) {
+            final error = snapshot.error;
+            return Text(
+              'Controller error: ${error is VfFailure ? error.code : 'unexpected'}',
+            );
+          }
+          final controller = snapshot.data;
+          if (controller == null) return const LinearProgressIndicator();
+          final flow = widget.flow;
+          final route = widget.route;
+          return ListenableBuilder(
+            listenable: flow,
+            builder: (_, _) => SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Detail: ${route.pathParameters['id']}'),
+                  Text('Source: ${route.queryParameters['source'] ?? 'none'}'),
+                  Text(
+                    'Arguments: ${route.arguments == 'p34-push' ? 'in-memory' : 'none'}',
+                  ),
+                  Text('Scope: ${widget.owner.id}'),
+                  VfWatch(
+                    builder: (_) => Text('Count: ${controller.count.value}'),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      acceptanceButton(flow, 'Increment', controller.increment),
+                      acceptanceButton(
+                        flow,
+                        'Push identical detail',
+                        flow.pushDetail,
+                      ),
+                      acceptanceButton(flow, 'Pop with result', flow.popDetail),
+                      acceptanceButton(flow, 'Go home', flow.goHome),
+                      acceptanceButton(
+                        flow,
+                        'Start held request',
+                        flow.canStartHeld
+                            ? () => flow.startHeld(controller)
+                            : null,
+                      ),
+                      ...requestButtons(flow, controller: controller),
+                    ],
+                  ),
+                  ...scenarioStatus(flow),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}

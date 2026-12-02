@@ -1,0 +1,102 @@
+name: v_cli_flutter_workspace
+publish_to: none
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+
+dev_dependencies:
+  crypto: ^3.0.8
+  dart_mcp: ^0.5.2
+  devtools_shared: ^13.1.0
+  dio: ^5.11.1
+  flutter:
+    sdk: flutter
+  lints: 6.1.0
+  melos: 8.10.1
+  pub_semver: 2.2.1
+  test: 1.32.0
+  vf_cli: ^0.1.0-dev.1
+  vf_contracts: ^0.1.0-dev.1
+  vf_core: ^0.1.0-dev.1
+  vf_diagnostics: ^0.1.0-dev.1
+  vf_dio: ^0.1.0-dev.1
+  vf_flutter: ^0.1.0-dev.1
+  vm_service: ^15.4.0
+  yaml: 3.1.4
+
+workspace:
+  - examples/vf_cli_demo
+  - community/vf_http
+  - examples/chat
+  - examples/counter
+  - examples/ecommerce
+  - examples/first_project
+  - examples/light_app
+  - examples/minimal
+  - examples/playground
+  - packages/v_cli_flutter
+  - packages/vf_cache
+  - packages/vf_cli
+  - packages/vf_config
+  - packages/vf_contracts
+  - packages/vf_core
+  - packages/vf_devtools
+  - packages/vf_diagnostics
+  - packages/vf_flutter
+  - packages/vf_dio
+  - packages/vf_i18n
+  - packages/vf_logger
+  - packages/vf_mcp
+  - packages/vf_router
+  - packages/vf_state
+  - packages/vf_storage
+  - packages/vf_testing
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: system
+
+melos:
+  ide:
+    intellij:
+      enabled: false
+  command:
+    bootstrap:
+      hooks:
+        post: dart --packages=.dart_tool/package_config.json tool/bootstrap_standalone.dart
+  scripts:
+    verify:official:
+      description: Run the isolated official package baseline and workspace guard.
+      run: >-
+        python3 tool/verify_packages.py
+        --out "$(mktemp -d "${TMPDIR:-/tmp}/vf-melos.XXXXXX")/official"
+    verify:examples:
+      description: Analyze and test the Flutter examples.
+      exec:
+        command: flutter analyze --no-pub --fatal-infos --fatal-warnings && flutter test --no-pub
+        concurrency: 1
+        failFast: true
+      packageFilters:
+        scope:
+          - chat
+          - counter
+          - first_project
+          - light_app
+          - minimal
+          - playground
+          - vf_cli_demo
+          - vf_commerce
+    verify:community:
+      description: Analyze and test the community HTTP adapter.
+      exec:
+        command: dart analyze --fatal-infos --fatal-warnings && dart test
+        failFast: true
+      packageFilters:
+        scope: vf_http
+    verify:all:
+      description: Run the official, example, and community checks.
+      steps:
+        - verify:official
+        - verify:examples
+        - verify:community

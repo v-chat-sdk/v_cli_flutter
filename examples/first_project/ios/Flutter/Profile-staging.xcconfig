@@ -1,0 +1,4 @@
+#include "Profile.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.firstProject.staging
+APP_DISPLAY_NAME = First Project STG
+INFOPLIST_KEY_CFBundleDisplayName = First Project STG

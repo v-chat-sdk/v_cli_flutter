@@ -1,0 +1,760 @@
+{
+  "title": "GetX open issues review pilot",
+  "review_date": "2026-11-28",
+  "source_manifest": "getx-open-issues/manifest.json",
+  "existing_tracker": "docs/research/getx-issue-coverage.json",
+  "selection": "Purposeful mix across routing, controller lifetime, reactive state, and API use, with long and short discussions, known VF cases, and threads with missing comments. The sample cannot estimate prevalence.",
+  "evidence_boundary": "The review uses the local export, repository source and test assertions, and retained VF evidence. Test assertions and retained runs have different evidence levels. Pilot recommendations have no release-gate status.",
+  "coverage": {
+    "issues_reviewed": 20,
+    "snapshot_issue_count": 519,
+    "exported_comments_reviewed": 133,
+    "github_comment_count_for_reviewed_issues": 136,
+    "incomplete_issue_numbers": [
+      2542,
+      1813
+    ],
+    "dispositions": {
+      "documentation candidate": 5,
+      "existing VF evidence": 7,
+      "insufficient evidence": 1,
+      "later scope decision": 1,
+      "verification candidate": 6
+    }
+  },
+  "batches": [
+    {
+      "topic": "Routing and platform Back",
+      "issue_numbers": [
+        3004,
+        2542,
+        3311,
+        2935,
+        3140
+      ]
+    },
+    {
+      "topic": "Route and controller ownership",
+      "issue_numbers": [
+        1955,
+        1813,
+        2563,
+        2977,
+        1193
+      ]
+    },
+    {
+      "topic": "Reactive state and subscriptions",
+      "issue_numbers": [
+        2175,
+        2517,
+        1896,
+        2339,
+        1925
+      ]
+    },
+    {
+      "topic": "Navigation, HTTP and presentation APIs",
+      "issue_numbers": [
+        1966,
+        2494,
+        1798,
+        3425,
+        2827
+      ]
+    }
+  ],
+  "recommended_order": [
+    {
+      "area": "Native navigation",
+      "issue_numbers": [
+        2542,
+        3140,
+        1193
+      ],
+      "action": "Add exact checks for Android nested Back, iOS pop veto, and an autofocus route leaving during inset changes. Record physical interaction evidence separately from host tests."
+    },
+    {
+      "area": "Owner and callback boundaries",
+      "issue_numbers": [
+        2563,
+        2517
+      ],
+      "action": "Verify late parent-owned resources under a cover and bounded native set updates during an owned debounce."
+    },
+    {
+      "area": "HTTP timeout",
+      "issue_numbers": [
+        1798
+      ],
+      "action": "Verify native receive-timeout delivery using a held loopback response. Describe phase semantics and keep authenticated browser behavior in its own check."
+    },
+    {
+      "area": "Developer examples",
+      "issue_numbers": [
+        2935,
+        1896,
+        1925,
+        1966,
+        2827
+      ],
+      "action": "Propose examples for typed local route arguments, async list loading, unsaved form exit surfaces and exact dismissal of a failed task's loading dialog."
+    }
+  ],
+  "issues": [
+    {
+      "number": 3004,
+      "title": "Back button in browser don't behave the same as Get.back()",
+      "url": "https://github.com/jonataslaw/getx/issues/3004",
+      "source": "getx-open-issues/issues/003004-back-button-in-browser-don-t-behave-the-same-as-get-back/003004-back-button-in-browser-don-t-behave-the-same-as-get-back.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "classification": "bug report",
+      "reported_behavior": "Browser Back reportedly left the second route's controller active while in-app Back forced a fresh controller.",
+      "comment_findings": "Two commenters reported the same behavior. Both supplied brief corroboration and left technical details sparse.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3004#issuecomment-2293322405",
+        "https://github.com/jonataslaw/getx/issues/3004#issuecomment-2470381150"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "docs/testing/vf-1.0-outstanding-cases.md:12 records Chrome Back disposing two transient controllers and Forward opening fresh route identity."
+        ],
+        "proposed_action": "Use the existing generated Web receipt and associate this report with the same browser-history invariant."
+      }
+    },
+    {
+      "number": 2542,
+      "title": "On Android, Back Button is closing the whole app  in nested navigation",
+      "url": "https://github.com/jonataslaw/getx/issues/2542",
+      "source": "getx-open-issues/issues/002542-on-android-back-button-is-closing-the-whole-app-in-nested-navigation/002542-on-android-back-button-is-closing-the-whole-app-in-nested-navigation.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 6,
+      "classification": "bug report",
+      "reported_behavior": "Pressing Android system Back from a nested detail page reportedly closed the app instead of returning to the parent inside the active branch.",
+      "comment_findings": "Community comments proposed a legacy WillPopScope setup. A contributor characterized the example as app-level logic. The posted replacement example uses a simpler route setup, and the export has two fewer comments than GitHub reported.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2542#issuecomment-1246803365",
+        "https://github.com/jonataslaw/getx/issues/2542#issuecomment-1257260094"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:515 covers Flutter's platform Back dispatcher with a modal and held guard.",
+          "packages/vf_router/test/nested_navigation_test.dart:686 exercises retained tab ownership.",
+          "integration_tests/vf1/cases.json:309 lists generated navigation and teardown in the physical Android lane.",
+          "docs/testing/mvp-verification.md:13 records physical Android Back on a simpler two-route MVP fixture."
+        ],
+        "proposed_action": "On Android with two loaded branches, push a detail on the active branch and use system Back. Assert the active parent and other tab retain identity, only the detail closes, and the app remains foregrounded. Record gesture and button modes separately where available.",
+        "qualification_queue": "docs/testing/vf-1.0-outstanding-cases.md#queued-physical-navigation-checks"
+      }
+    },
+    {
+      "number": 3311,
+      "title": "Navigation Control Issue with Deep Links in GetX",
+      "url": "https://github.com/jonataslaw/getx/issues/3311",
+      "source": "getx-open-issues/issues/003311-navigation-control-issue-with-deep-links-in-getx/003311-navigation-control-issue-with-deep-links-in-getx.json",
+      "exported_comments_reviewed": 6,
+      "github_comment_count": 6,
+      "classification": "bug report",
+      "reported_behavior": "A cold protected deep link reportedly rendered its target while session checks were still pending.",
+      "comment_findings": "An Android commenter described default link handling reaching the target directly. Other commenters proposed a single app-managed link handler or queued processing after authentication. The comments do not isolate one upstream root cause.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3311#issuecomment-2687643834",
+        "https://github.com/jonataslaw/getx/issues/3311#issuecomment-2728333202",
+        "https://github.com/jonataslaw/getx/issues/3311#issuecomment-2830773935",
+        "https://github.com/jonataslaw/getx/issues/3311#issuecomment-3655209581"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter",
+          "vf_core"
+        ],
+        "tracker_ids": [
+          "GX-NAV-02",
+          "GX-NAV-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:69 holds admission and checks zero protected bindings or page builds until allow.",
+          "packages/vf_router/test/nested_navigation_test.dart:235 checks denial.",
+          "docs/testing/vf-1.0-outstanding-cases.md:11 records local guarded-entry evidence. The Chrome receipt summarized at line 12 separately covers the nested cold URL."
+        ],
+        "proposed_action": "Keep the existing readiness scenario. Use it when qualifying platform link entry on a physical target."
+      }
+    },
+    {
+      "number": 2935,
+      "title": "Nested Navigation how to get arguments from next page.",
+      "url": "https://github.com/jonataslaw/getx/issues/2935",
+      "source": "getx-open-issues/issues/002935-nested-navigation-how-to-get-arguments-from-next-page/002935-nested-navigation-how-to-get-arguments-from-next-page.json",
+      "exported_comments_reviewed": 9,
+      "github_comment_count": 9,
+      "classification": "usage question",
+      "reported_behavior": "A developer using a separate Navigator could not read the pushed child's arguments using global lookup.",
+      "comment_findings": "The reporter accepted a global argument assignment workaround. A contributor then showed why it can leave stale arguments after Back. Another commenter proposed a Navigator observer.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2935#issuecomment-1737148753",
+        "https://github.com/jonataslaw/getx/issues/2935#issuecomment-1740733817",
+        "https://github.com/jonataslaw/getx/issues/2935#issuecomment-1751624869",
+        "https://github.com/jonataslaw/getx/issues/2935#issuecomment-2091106471",
+        "https://github.com/jonataslaw/getx/issues/2935#issuecomment-3471845887"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_router/README.md:38 describes route-local resolved data and the public typed nesting API.",
+          "packages/vf_router/test/nested_navigation_test.dart:483 checks a held guard sees upper-instance arguments and after pop the current route sees lower-instance arguments."
+        ],
+        "proposed_action": "Add an example with two entries at the same URI carrying different typed in-memory data. Pass the builder's decoded payload to the controller constructor, show the prior entry's value after Back and specify the URL-only fallback.",
+        "documentation": "packages/vf_router/README.md#pass-typed-data-to-a-nested-route"
+      }
+    },
+    {
+      "number": 3140,
+      "title": "canPop in PopScope not working on iOS",
+      "url": "https://github.com/jonataslaw/getx/issues/3140",
+      "source": "getx-open-issues/issues/003140-canpop-in-popscope-not-working-on-ios/003140-canpop-in-popscope-not-working-on-ios.json",
+      "exported_comments_reviewed": 14,
+      "github_comment_count": 14,
+      "classification": "bug report",
+      "reported_behavior": "An iOS edge swipe reportedly dismissed a route despite a pop veto while button Back was blocked.",
+      "comment_findings": "Participants reported different results with legacy interception and with GetX 4.7.2. One claimed the version fixed it and another reported failure after that reply. The comments do not establish a version-wide outcome.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3140#issuecomment-2269908653",
+        "https://github.com/jonataslaw/getx/issues/3140#issuecomment-2323384029",
+        "https://github.com/jonataslaw/getx/issues/3140#issuecomment-2345721391",
+        "https://github.com/jonataslaw/getx/issues/3140#issuecomment-2720458872",
+        "https://github.com/jonataslaw/getx/issues/3140#issuecomment-3240874388"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_router/README.md:45 describes a pop veto and preserves the owner for an abandoned gesture.",
+          "docs/testing/vf-1.0-outstanding-cases.md lists signed physical iOS execution as open.",
+          "docs/testing/mvp-verification.md:14 records committed and cancelled Cupertino swipes on the MVP iOS simulator."
+        ],
+        "proposed_action": "Use the default platform transition on a physical iPhone. Confirm a swipe works with the veto disabled as a control. With the veto enabled, assert button Back and edge swipe leave the same entry and controller active with its push result pending. Enable departure and verify one settlement and one teardown.",
+        "qualification_queue": "docs/testing/vf-1.0-outstanding-cases.md#queued-physical-navigation-checks"
+      }
+    },
+    {
+      "number": 1955,
+      "title": "Get.offAllNamed() removes destination's controller",
+      "url": "https://github.com/jonataslaw/getx/issues/1955",
+      "source": "getx-open-issues/issues/001955-get-offallnamed-removes-destination-s-controller/001955-get-offallnamed-removes-destination-s-controller.json",
+      "exported_comments_reviewed": 22,
+      "github_comment_count": 22,
+      "classification": "bug report",
+      "reported_behavior": "Resetting a stack to a route name already present reportedly disposed the replacement controller.",
+      "comment_findings": "The repository owner described the intended behavior as removing the old instance. Some eager-registration tests behaved as intended. Other replies distinguished instances with identity logs and reported that the new instance closed in specific configurations, including a later contributor report.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1955#issuecomment-991987624",
+        "https://github.com/jonataslaw/getx/issues/1955#issuecomment-994743024",
+        "https://github.com/jonataslaw/getx/issues/1955#issuecomment-1054898307",
+        "https://github.com/jonataslaw/getx/issues/1955#issuecomment-1139219233",
+        "https://github.com/jonataslaw/getx/issues/1955#issuecomment-2745289498",
+        "https://github.com/jonataslaw/getx/issues/1955#issuecomment-1047140608"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_core",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-01",
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_router/test/local_scope_acceptance_test.dart:10 checks distinct IDs, exactly which old scopes dispose and that the new Home responds to input.",
+          "docs/testing/vf-1.0-outstanding-cases.md:11 records the same-URI reset witness."
+        ],
+        "proposed_action": "Use the existing reset assertion and preserve the maintainer and later identity evidence together."
+      }
+    },
+    {
+      "number": 1813,
+      "title": "getxController isn't being disposed/deleted.",
+      "url": "https://github.com/jonataslaw/getx/issues/1813",
+      "source": "getx-open-issues/issues/001813-getxcontroller-isn-t-being-disposed-deleted/001813-getxcontroller-isn-t-being-disposed-deleted.json",
+      "exported_comments_reviewed": 10,
+      "github_comment_count": 11,
+      "classification": "ambiguous report",
+      "reported_behavior": "A reopened screen reportedly sometimes displayed old API data. The thread also raised clearing controller state at logout.",
+      "comment_findings": "Replies requested code and discussed registration, route observers and manual deletion. The available discussion does not establish whether the screen reused a controller, restored cached data or received an old response. One GitHub-counted comment is absent.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1813#issuecomment-907761095",
+        "https://github.com/jonataslaw/getx/issues/1813#issuecomment-914204174",
+        "https://github.com/jonataslaw/getx/issues/1813#issuecomment-1078691816"
+      ],
+      "vf": {
+        "disposition": "insufficient evidence",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "docs/testing/vf-1.0-outstanding-cases.md:11 covers route identity and rapid reentry, with session fencing recorded separately."
+        ],
+        "proposed_action": "Keep as an uncertain signal. Revisit if another thread gives a deterministic navigation and request sequence."
+      }
+    },
+    {
+      "number": 2563,
+      "title": "GetX dispose Controllers of the Parent Page, that are still in use",
+      "url": "https://github.com/jonataslaw/getx/issues/2563",
+      "source": "getx-open-issues/issues/002563-getx-dispose-controllers-of-the-parent-page-that-are-still-in-use/002563-getx-dispose-controllers-of-the-parent-page-that-are-still-in-use.json",
+      "exported_comments_reviewed": 7,
+      "github_comment_count": 7,
+      "classification": "bug report",
+      "reported_behavior": "A parent controller created after a child or modal became visible reportedly retired when that covering route closed.",
+      "comment_findings": "The reporter worked around a binding timing issue and later described the same ownership symptom with a modal. Another commenter included a delayed parent widget build and logs showing its controller disposed with the covering page.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2563#issuecomment-1280331351",
+        "https://github.com/jonataslaw/getx/issues/2563#issuecomment-1307100010",
+        "https://github.com/jonataslaw/getx/issues/2563#issuecomment-1326352154"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-UI-02"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:69 verifies an already bound parent survives nested child removal.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:17 checks modal cleanup preserves sibling entries and pages.",
+          "ARCHITECTURE.md:48 defines explicit scope ownership."
+        ],
+        "proposed_action": "Hold an explicitly parent-owned lazy acquisition while a child or modal covers that parent, then release the acquisition while covered. Dismiss the cover and assert the resource keeps the parent's scope ID, remains usable and has zero disposals. Removing the parent should dispose it once.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/vf_router/test/nested_navigation_test.dart:302",
+          "command": "flutter test --no-pub test/nested_navigation_test.dart --reporter expanded",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-pilot-closeout.0BCaCx/vf_router.log",
+          "scope": "The mounted parent acquired a lazy resource while a nested child covered it. Child removal preserved the parent identity and resource. Closing the parent disposed that exact resource once."
+        }
+      }
+    },
+    {
+      "number": 2977,
+      "title": "Using goRouter with Gex not disposing controller",
+      "url": "https://github.com/jonataslaw/getx/issues/2977",
+      "source": "getx-open-issues/issues/002977-using-gorouter-with-gex-not-disposing-controller/002977-using-gorouter-with-gex-not-disposing-controller.json",
+      "exported_comments_reviewed": 6,
+      "github_comment_count": 6,
+      "classification": "integration question and follow-up bug report",
+      "reported_behavior": "The opener asked why a GetX controller was not automatically disposed with GoRouter. A follow-up reported that late disposal of an old widget removed the newly mounted controller after rapid reentry.",
+      "comment_findings": "The repository owner explained GetX automatic disposal was tied to GetX navigation and described manual alternatives. The follow-up supplies the independent timing scenario relevant to VF.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2977#issuecomment-1847868439",
+        "https://github.com/jonataslaw/getx/issues/2977#issuecomment-2480943663"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-06",
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_state/test/owned_controller_test.dart:62 checks separate controllers while held initialization retires.",
+          "docs/testing/vf-1.0-outstanding-cases.md:11 records old-owner cleanup and rapid reentry with fresh identity."
+        ],
+        "proposed_action": "Associate the timing report with the rapid-reentry witness. Document the existing VF mount boundary where needed."
+      }
+    },
+    {
+      "number": 1193,
+      "title": "Controller of a page doesn't get removed after closing the route while the keyboard is open",
+      "url": "https://github.com/jonataslaw/getx/issues/1193",
+      "source": "getx-open-issues/issues/001193-controller-of-a-page-doesn-t-get-removed-after-closing-the-route-while-the-keybo/001193-controller-of-a-page-doesn-t-get-removed-after-closing-the-route-while-the-keybo.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "classification": "bug report",
+      "reported_behavior": "After popping a route with its keyboard open, a controller reportedly survived. One reply said the first cycle disposed correctly and the next cycle failed.",
+      "comment_findings": "Several users echoed the symptom. The supplied reports support the repeated input-focus scenario, while the proposed rebuild cause remains a hypothesis.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1193#issuecomment-799144358",
+        "https://github.com/jonataslaw/getx/issues/1193#issuecomment-819072923"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-06",
+          "GX-STATE-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/route_lifecycle_test.dart:11 covers exact route-owner closure and transition detachment under normal conditions.",
+          "packages/vf_state/test/owned_controller_test.dart:62 supplies a rapid reopen fixture."
+        ],
+        "proposed_action": "Pop an autofocus form using AppBar Back while input is focused. Change view insets during the outgoing transition. On repeated opens, assert no acquisition after cancellation, one owner disposal after detach per pop and a fresh owner on reopen. A widget test can exercise inset changes, with actual keyboard behavior verified separately.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:105",
+          "command": "flutter test --no-pub test/rapid_route_reentry_test.dart --reporter expanded",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-02.pVBAzn/v_cli_flutter.log",
+          "scope": "Both autofocus openings focused an editable input. App-bar Back retired each owner while the outgoing page observed changed logical insets. Each controller disposed once and the next opening acquired a fresh owner."
+        }
+      }
+    },
+    {
+      "number": 2175,
+      "title": "Possibility for Obx Widget to define when to update",
+      "url": "https://github.com/jonataslaw/getx/issues/2175",
+      "source": "getx-open-issues/issues/002175-possibility-for-obx-widget-to-define-when-to-update/002175-possibility-for-obx-widget-to-define-when-to-update.json",
+      "exported_comments_reviewed": 0,
+      "github_comment_count": 0,
+      "classification": "feature request",
+      "reported_behavior": "A form developer requested selective updates when widgets read different fields from a shared reactive map.",
+      "comment_findings": "The snapshot contains the proposal and no comments.",
+      "comment_urls": [],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-STATE-01"
+        ],
+        "evidence": [
+          "packages/vf_state/test/reactive_ownership_test.dart:13 uses two projections on the same map and measures independent rebuilds.",
+          "packages/vf_state/README.md:86 describes selector use and distinguishing missing keys from present null."
+        ],
+        "proposed_action": "Point the coverage tracker at the exact shared-map assertion when reconciling tracker status with retained verification."
+      }
+    },
+    {
+      "number": 2517,
+      "title": "Stack Overflow when modifying RxSet in listener",
+      "url": "https://github.com/jonataslaw/getx/issues/2517",
+      "source": "getx-open-issues/issues/002517-stack-overflow-when-modifying-rxset-in-listener/002517-stack-overflow-when-modifying-rxset-in-listener.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "classification": "version-specific bug report",
+      "reported_behavior": "Assigning an empty reactive Set from its own debounce callback reportedly produced a stack overflow in GetX 5 beta 52.",
+      "comment_findings": "The reporter supplied the repeated setter frames, a working list comparison, and a follow-up. The other replies supplied no independent reproductions or confirmed fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2517#issuecomment-1247870530",
+        "https://github.com/jonataslaw/getx/issues/2517#issuecomment-1248137438"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-STATE-05",
+          "GX-STATE-06"
+        ],
+        "evidence": [
+          "packages/vf_state/test/reactive_ownership_test.dart:144 covers native set replacement and self-aliases.",
+          "packages/vf_state/test/reactive_ownership_test.dart:1177 covers a scalar write during debounce followed by immediate stop."
+        ],
+        "proposed_action": "Within an owned debounce callback, clear a native setSignal using replaceAll. Assert the nonempty and terminal empty observations, no third delivery and a settled empty set. Retire with a subsequent callback pending and assert it is withdrawn.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/vf_state/test/reactive_ownership_test.dart:1206",
+          "command": "flutter test --no-pub test/reactive_ownership_test.dart --reporter expanded",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-02.pVBAzn/vf_state.log",
+          "scope": "The nonempty set caused one terminal empty delivery. The callback stopped repeating and scope retirement fenced subsequent pending work."
+        }
+      }
+    },
+    {
+      "number": 1896,
+      "title": "Obx is unable to update for RxList",
+      "url": "https://github.com/jonataslaw/getx/issues/1896",
+      "source": "getx-open-issues/issues/001896-obx-is-unable-to-update-for-rxlist/001896-obx-is-unable-to-update-for-rxlist.json",
+      "exported_comments_reviewed": 14,
+      "github_comment_count": 14,
+      "classification": "mixed bug and usage reports",
+      "reported_behavior": "The opener started async loading from build and passed a reactive list to a child. Other commenters reported rebuilding only when a list was read or copied in the observer.",
+      "comment_findings": "Replies describe two plausible mechanisms, repeated load from build and a reactive reference passed across the watch boundary without an observed read. The thread also includes a separate layout assertion and inconsistent refresh workarounds.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1896#issuecomment-931292268",
+        "https://github.com/jonataslaw/getx/issues/1896#issuecomment-1108035687",
+        "https://github.com/jonataslaw/getx/issues/1896#issuecomment-1264362819",
+        "https://github.com/jonataslaw/getx/issues/1896#issuecomment-1735933473"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_state"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_state/README.md:75 explains route-owned controller acquisition.",
+          "packages/vf_state/README.md:86 explains narrow projection and collection mutation APIs.",
+          "packages/vf_state/test/watch_lifecycle_test.dart:127 checks subscription changes with dynamic reads."
+        ],
+        "proposed_action": "Use a generated async list example to show one load per owner, an observed list read inside the watch, and passing plain selected data to the child.",
+        "documentation": "packages/vf_state/README.md#load-an-async-list-from-its-controller"
+      }
+    },
+    {
+      "number": 2339,
+      "title": "Return streamSubscription on RxObjectMixin.bindStream",
+      "url": "https://github.com/jonataslaw/getx/issues/2339",
+      "source": "getx-open-issues/issues/002339-return-streamsubscription-on-rxobjectmixin-bindstream/002339-return-streamsubscription-on-rxobjectmixin-bindstream.json",
+      "exported_comments_reviewed": 1,
+      "github_comment_count": 1,
+      "classification": "feature request",
+      "reported_behavior": "The reporter wanted to swap an old stream for a new profile without closing the reactive object or controller.",
+      "comment_findings": "The sole exported reply asked to move a discussion elsewhere and supplied no technical confirmation.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2339#issuecomment-1140280084"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_state",
+          "vf_core"
+        ],
+        "tracker_ids": [
+          "GX-STATE-02"
+        ],
+        "evidence": [
+          "packages/vf_state/README.md:95 documents ownedSubscription and replace.",
+          "packages/vf_state/test/reactive_ownership_test.dart:272 checks replacing an owned subscription and stale delivery."
+        ],
+        "proposed_action": "Use the current stream-slot case. Preserve the original developer goal of switching sources without retiring the controller."
+      }
+    },
+    {
+      "number": 1925,
+      "title": "FutureBuild in Obx triggered repeated.",
+      "url": "https://github.com/jonataslaw/getx/issues/1925",
+      "source": "getx-open-issues/issues/001925-futurebuild-in-obx-triggered-repeated/001925-futurebuild-in-obx-triggered-repeated.json",
+      "exported_comments_reviewed": 0,
+      "github_comment_count": 0,
+      "classification": "sparse bug report",
+      "reported_behavior": "An HTTP request reportedly repeated after reactive rebuilds around a FutureBuilder.",
+      "comment_findings": "The snapshot contains no code, reproduction sequence beyond a reactive value change, or comments. Creating the future during build is a plausible explanation.",
+      "comment_urls": [],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_state",
+          "vf_http"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_state/README.md:75 and packages/vf_state/README.md:95 describe owned controller initialization and owned async state.",
+          "packages/vf_state/test/signal_behavior_test.dart:289 checks disposal fencing of async initialization."
+        ],
+        "proposed_action": "Reuse the async list example. Trigger loading from the owner, rebuild twice, and explain how a caller can keep request creation outside reactive rendering.",
+        "documentation": "packages/vf_state/README.md#load-an-async-list-from-its-controller"
+      }
+    },
+    {
+      "number": 1966,
+      "title": " allow pages to stop from navigating away, e.g. if there are unsaved state changes",
+      "url": "https://github.com/jonataslaw/getx/issues/1966",
+      "source": "getx-open-issues/issues/001966-allow-pages-to-stop-from-navigating-away-e-g-if-there-are-unsaved-state-changes/001966-allow-pages-to-stop-from-navigating-away-e-g-if-there-are-unsaved-state-changes.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "classification": "feature request",
+      "reported_behavior": "A Web form developer wanted a chance to keep edits when leaving through navigation, browser Back or entering a new URL.",
+      "comment_findings": "Replies mixed in-app navigation with closing a document or tab. The commenter proposing an unload event explicitly lacked evidence about Router navigation.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1966#issuecomment-963076798",
+        "https://github.com/jonataslaw/getx/issues/1966#issuecomment-963411485",
+        "https://github.com/jonataslaw/getx/issues/1966#issuecomment-963890138"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:285 delegates exact page removal to Navigator.maybePop.",
+          "docs/designs/vf_ecosystem/design_draft.md:414 defines page-pop veto. The browser history contract at line 442 is separate."
+        ],
+        "proposed_action": "Document dirty-form handling for page pop, declarative navigation or browser history, and full-document leave. Show the supported page-pop path and verify each additional navigation path before giving it the same guarantee.",
+        "documentation": "packages/vf_router/README.md#protect-unsaved-edits-on-page-pop"
+      }
+    },
+    {
+      "number": 2494,
+      "title": "RestorableRouteFuture in GetX ?",
+      "url": "https://github.com/jonataslaw/getx/issues/2494",
+      "source": "getx-open-issues/issues/002494-restorableroutefuture-in-getx/002494-restorableroutefuture-in-getx.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "classification": "feature request with weak reproduction",
+      "reported_behavior": "Developers asked to recover a route stack after an app returned from the background or appeared to restart.",
+      "comment_findings": "Some commenters cited low-memory devices. A contributor asked for a minimal case and the reporter said it had been overwritten. The thread gives no reliable distinction between process death and navigation rebuilding.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2494#issuecomment-1215737386",
+        "https://github.com/jonataslaw/getx/issues/2494#issuecomment-1257284991",
+        "https://github.com/jonataslaw/getx/issues/2494#issuecomment-1262001519",
+        "https://github.com/jonataslaw/getx/issues/2494#issuecomment-1870143203"
+      ],
+      "vf": {
+        "disposition": "later scope decision",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "docs/designs/vf_ecosystem/design_draft.md:405 makes portable arguments and results process-local.",
+          "docs/designs/vf_ecosystem/design_draft.md:436 limits retained tabs to the running process and requires separate adapter capabilities and evidence for native restoration."
+        ],
+        "proposed_action": "Retain as a separate product question about route-stack restoration after process death. Define what may restore, especially for authenticated routes, before proposing a test or adding a release gate."
+      }
+    },
+    {
+      "number": 1798,
+      "title": "GetConnect Timeout Still not work",
+      "url": "https://github.com/jonataslaw/getx/issues/1798",
+      "source": "getx-open-issues/issues/001798-getconnect-timeout-still-not-work/001798-getconnect-timeout-still-not-work.json",
+      "exported_comments_reviewed": 15,
+      "github_comment_count": 15,
+      "classification": "mixed bug and configuration reports",
+      "reported_behavior": "A reporter set a short timeout, delayed the server response, and still saw success or no result under different settings.",
+      "comment_findings": "Some replies attributed the symptom to registration or initialization, others distinguished connection timeout from waiting for a response. Participants reported conflicting results after changing configuration.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1798#issuecomment-915288963",
+        "https://github.com/jonataslaw/getx/issues/1798#issuecomment-919602006",
+        "https://github.com/jonataslaw/getx/issues/1798#issuecomment-942181691",
+        "https://github.com/jonataslaw/getx/issues/1798#issuecomment-1019430273",
+        "https://github.com/jonataslaw/getx/issues/1798#issuecomment-1083782448"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_http"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_http/lib/src/dio_http_client.dart:17 accepts injected Dio or BaseOptions.",
+          "packages/vf_http/lib/src/http_failure_mapper.dart:139 normalizes timeout types.",
+          "packages/vf_http/test/http_client_test.dart:234 injects a connection timeout. This is a mapper-level fixture rather than a real delayed-response witness.",
+          "packages/vf_http/lib/src/browser_authenticated_transport.dart:25 starts a separate authenticated browser transport using cancellation. Its send path does not set the native Dio receive timer."
+        ],
+        "proposed_action": "Add a native loopback test with an accepted connection and headers deliberately held. Set a short receive timeout and assert one typed http_timeout with receiveTimeout metadata, no raw data and no late success. Explain timeout phases by transport and verify authenticated Web separately.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Dart VM with real IPv4 loopback",
+          "date": "2026-11-28",
+          "test": "packages/vf_http/test/native_receive_timeout_test.dart:15",
+          "command": "dart test test/native_receive_timeout_test.dart --reporter expanded",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-pilot-closeout.0BCaCx/vf_http.log",
+          "scope": "A real loopback request reached the server. Holding response headers produced a typed receive timeout with redacted diagnostics. A late response attempt generated no success event."
+        }
+      }
+    },
+    {
+      "number": 3425,
+      "title": "点击Get.snackbar，出现错误 No Overlay widget found. Some widgets require an Overlay widget ancestor for correct operation.",
+      "url": "https://github.com/jonataslaw/getx/issues/3425",
+      "source": "getx-open-issues/issues/003425-点击get-snackbar-出现错误-no-overlay-widget-found-some-widgets-require-an-overlay-widg/003425-点击get-snackbar-出现错误-no-overlay-widget-found-some-widgets-require-an-overlay-widg.json",
+      "exported_comments_reviewed": 8,
+      "github_comment_count": 8,
+      "classification": "reported compatibility regression",
+      "reported_behavior": "A GetX snackbar failed to find an overlay after a Flutter upgrade, according to participants.",
+      "comment_findings": "The owner said a patch had been sent and a participant reported that it resolved their case. A later comment asked for a prerelease fix. The thread alone cannot prove which versions shipped it.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3425#issuecomment-3568214127",
+        "https://github.com/jonataslaw/getx/issues/3425#issuecomment-3572124878",
+        "https://github.com/jonataslaw/getx/issues/3425#issuecomment-3575050135",
+        "https://github.com/jonataslaw/getx/issues/3425#issuecomment-3589166670"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_flutter",
+          "vf_testing"
+        ],
+        "tracker_ids": [
+          "GX-UI-01"
+        ],
+        "evidence": [
+          "packages/vf_flutter/test/owned_presentation_test.dart:17 exercises unavailable host handling.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:686 tests an actual default-host snackbar.",
+          "packages/vf_flutter/README.md:114 documents host mounting and injection."
+        ],
+        "proposed_action": "Use the registered-host success and unavailable-host failure evidence when qualifying a newer Flutter SDK."
+      }
+    },
+    {
+      "number": 2827,
+      "title": "showOverlay do not close overlay on asyncFunction error",
+      "url": "https://github.com/jonataslaw/getx/issues/2827",
+      "source": "getx-open-issues/issues/002827-showoverlay-do-not-close-overlay-on-asyncfunction-error/002827-showoverlay-do-not-close-overlay-on-asyncfunction-error.json",
+      "exported_comments_reviewed": 1,
+      "github_comment_count": 1,
+      "classification": "bug report",
+      "reported_behavior": "A loading overlay reportedly remained visible when the wrapped future failed.",
+      "comment_findings": "The only reply showed a user-side workaround that saved the error, allowed cleanup, then rethrew the error. The snapshot contains no upstream fix evidence.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2827#issuecomment-1596924176"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-UI-02"
+        ],
+        "evidence": [
+          "packages/vf_flutter/lib/src/scoped_presentation.dart:3 exposes an exact modal handle with dismissal that awaits cleanup.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:711 tests a separate cleanup-failure case."
+        ],
+        "proposed_action": "Show how a route-owned loading dialog awaits work and always dismisses its exact handle. Preserve the operation error, account for possible dismissal errors, and add a failing-operation example if the recipe becomes a supported fixture.",
+        "documentation": "packages/vf_flutter/README.md#dismiss-a-loading-dialog-when-work-ends"
+      }
+    }
+  ]
+}

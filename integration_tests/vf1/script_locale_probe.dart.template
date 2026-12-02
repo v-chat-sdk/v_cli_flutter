@@ -1,0 +1,115 @@
+import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:v_cli_flutter/v_cli_flutter.dart'
+    show KeyedLocalization, TranslationCatalog;
+import 'package:vf_storage/vf_storage.dart';
+
+const _simplified = Locale.fromSubtags(
+  languageCode: 'zh',
+  scriptCode: 'Hans',
+  countryCode: 'CN',
+);
+const _traditional = Locale.fromSubtags(
+  languageCode: 'zh',
+  scriptCode: 'Hant',
+  countryCode: 'TW',
+);
+const _arabic = Locale('ar');
+const _storageKey = 'script-locale';
+final _catalog = TranslationCatalog(
+  fallbackLocale: 'en',
+  translations: const {
+    'en': {'title': 'Catalog'},
+    'zh-Hans-CN': {'title': '目录'},
+    'zh-Hant-TW': {'title': '目錄', 'traditionalOnly': '專用'},
+    'ar': {'title': 'المنتجات'},
+  },
+);
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SemanticsBinding.instance.ensureSemantics();
+  final preferences = VfPreferencesAdapter(
+    namespace: VfStorageNamespace(
+      appId: 'script-locale-probe',
+      environment: 'dev',
+    ),
+  );
+  runApp(
+    _LocaleApp(
+      preferences: preferences,
+      initial: await KeyedLocalization.restoreLocale(
+        preferences,
+        key: _storageKey,
+      ),
+    ),
+  );
+}
+
+class _LocaleApp extends StatefulWidget {
+  const _LocaleApp({required this.preferences, required this.initial});
+
+  final VfPreferencesAdapter preferences;
+  final Locale? initial;
+
+  @override
+  State<_LocaleApp> createState() => _LocaleAppState();
+}
+
+class _LocaleAppState extends State<_LocaleApp> {
+  late Locale? _selected = widget.initial;
+
+  Future<void> _select(Locale next) async {
+    await KeyedLocalization.saveLocale(
+      widget.preferences,
+      key: _storageKey,
+      locale: next,
+    );
+    if (mounted) setState(() => _selected = next);
+  }
+
+  @override
+  void dispose() {
+    widget.preferences.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    locale: _selected,
+    supportedLocales: _catalog.supportedLocales,
+    localeListResolutionCallback: _catalog.localeListResolutionCallback,
+    localizationsDelegates: [
+      ...GlobalMaterialLocalizations.delegates,
+      _catalog.delegate,
+    ],
+    theme: ThemeData(fontFamilyFallback: const ['ProbeCjk', 'CommerceArabic']),
+    home: Builder(
+      builder: (context) {
+        final strings = KeyedLocalization.of(context);
+        return Scaffold(
+          appBar: AppBar(title: Text(strings.translate('title'))),
+          body: Column(
+            children: [
+              Text(Localizations.localeOf(context).toLanguageTag()),
+              Text(Directionality.of(context).name),
+              Text(strings.translate('traditionalOnly')),
+              TextButton(
+                onPressed: () => _select(_simplified),
+                child: const Text('Simplified Chinese'),
+              ),
+              TextButton(
+                onPressed: () => _select(_traditional),
+                child: const Text('Traditional Chinese'),
+              ),
+              TextButton(
+                onPressed: () => _select(_arabic),
+                child: const Text('Arabic'),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "starterSourceVersion": 5,
+  "starterAppearance": false,
+  "template": "vf.feature_first",
+  "projectName": "minimal",
+  "organization": "com.example",
+  "composition": "minimal",
+  "modules": [],
+  "providers": {},
+  "targets": [
+    "web"
+  ],
+  "starterSha256": {
+    "lib/main.dart": "0cbc91aa1daa425c0af17f27e166344168fc066001320aa59f9b0b0af598a361",
+    "lib/framework/vf.dart": "78cc52ae5fad326a803f2aeb40501ac8fc1036a24e5ffdf48165dd79039dd4a0",
+    "lib/framework/starter_config.dart": "d5ae99cba48c6445bafc4f6f3cb0b6b1e82c6c48c1b880798def935ca6fee4ef"
+  }
+}

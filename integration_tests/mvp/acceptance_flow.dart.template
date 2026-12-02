@@ -1,0 +1,376 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show appFlavor;
+import 'package:flutter/widgets.dart';
+
+import 'acceptance_controller.dart';
+import 'framework/vf.dart';
+
+final class AcceptanceFlow extends ChangeNotifier {
+  AcceptanceFlow({required this.settings, this._testAdapter});
+
+  static const controllerKey = VfKey<AcceptanceController>();
+  static const _preferenceKey = 'p34_preference';
+  static const _nativeSessionKey = 'p34_native_session';
+  static const _cacheKey = 'p34_cache';
+  static const _saved = 'p34-fixture';
+  static const _sessionKey = VfKey<String>(qualifier: 'p34-session');
+
+  final VfStarterConfig settings;
+  final HttpClientAdapter? _testAdapter;
+  final _controllerScopes = <String>{};
+  final locale = ValueNotifier(const Locale('en'));
+  final _catalog = TranslationCatalog(
+    fallbackLocale: 'en',
+    translations: const {
+      'en': {'greeting': 'Hello', 'fallback': 'Fallback label'},
+      'ar': {'greeting': 'مرحبًا'},
+    },
+  );
+
+  late final VfFlutterBootstrap bootstrap;
+  late final VfGoRouterAdapter router;
+  late final VfDioHttpClient http;
+  late final VfPreferencesAdapter preferences;
+  late final VfNativeSecureStorageAdapter nativeStorage;
+  late final VfMemoryCache cache;
+  late final TranslationCatalog catalog;
+  late final VfScope session;
+
+  int get liveControllers => _controllerScopes.length;
+  int disposedControllers = 0;
+  String? lastControllerScope;
+  String lastResult = 'none';
+  String guardStatus = 'unchecked';
+  String httpStatus = 'idle';
+  String heldStatus = 'idle';
+  String heldOutcome = 'none';
+  String lateWrite = 'none';
+  String preferenceStatus = 'unchecked';
+  String cacheStatus = 'unchecked';
+  String sessionStatus = 'unchecked';
+  String nativeSessionStatus = 'unchecked';
+  String actionError = 'none';
+
+  String get transportLabel =>
+      _testAdapter == null ? 'live Dio' : 'host test adapter';
+  String get environment => bootstrap.config.activeEnvironment.name;
+  String get platform => kIsWeb ? 'web' : defaultTargetPlatform.name;
+  String get flavor => appFlavor ?? 'none';
+  String get mode => kReleaseMode
+      ? 'release'
+      : kProfileMode
+      ? 'profile'
+      : 'debug';
+  bool get canStartHeld => _held == null;
+  bool get canCheckHeld => _held != null && !_releasing;
+  bool get canReleaseHeld =>
+      _held != null && heldStatus == 'confirmed' && !_releasing;
+
+  ({AcceptanceController controller, Future<String> outcome})? _held;
+  bool _releasing = false;
+  bool _disposed = false;
+
+  Future<VfFlutterBootstrap> start(List<VfRouteDefinition> routes) async {
+    final started = await startVf(
+      settings: settings,
+      modules: VfOfficialModuleSet(
+        routes: routes,
+        catalog: _catalog,
+        guard: (request) async => (
+          action:
+              request.name == 'detail' &&
+                  request.pathParameters['id'] == 'blocked'
+              ? VfGuardAction.deny
+              : VfGuardAction.allow,
+          to: null,
+        ),
+      ),
+      additionalModules: [
+        VfModule(
+          'p34',
+          dependencies: const {'state', 'http'},
+          registrations: [
+            VfRegistration<AcceptanceController>.factory(controllerKey, (
+              context,
+            ) async {
+              final owner = context.scope;
+              final inspection = await context.resolve(
+                const VfKey<VfScopeInspection>(),
+              );
+              final http = await context.resolve(VfOfficialModuleSet.httpKey);
+              final controller = AcceptanceController(
+                owner: owner,
+                inspection: inspection,
+                http: http,
+                onLifecycle: (opened) => _controllerLifecycle(owner.id, opened),
+              );
+              await controller.initialize();
+              return controller;
+            }, dispose: (controller) => controller.dispose()),
+          ],
+        ),
+      ],
+    );
+    try {
+      bootstrap = started;
+      final root = started.runtime.root;
+      router = await root.resolve(
+        VfOfficialModuleSet.routerKey,
+      ) as VfGoRouterAdapter;
+      http = await root.resolve(VfOfficialModuleSet.httpKey) as VfDioHttpClient;
+      preferences = await root.resolve(
+        VfOfficialModuleSet.preferencesKey,
+      ) as VfPreferencesAdapter;
+      nativeStorage = await root.resolve(
+        VfOfficialModuleSet.secureStorageKey,
+      ) as VfNativeSecureStorageAdapter;
+      cache = await root.resolve(VfOfficialModuleSet.cacheKey) as VfMemoryCache;
+      catalog = await root.resolve(VfOfficialModuleSet.catalogKey);
+      session = root.openChild(
+        registrations: [VfRegistration.value(_sessionKey, _saved)],
+      );
+      final adapter = _testAdapter;
+      if (adapter != null) {
+        http.dio.httpClientAdapter.close();
+        http.dio.httpClientAdapter = adapter;
+      }
+      http.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            options.headers['x-vf-fixture-marker'] = 'p3.4-dio';
+            handler.next(options);
+          },
+        ),
+      );
+      mark('runtime_started');
+      debugPrint(
+        'VF_P34 environment=$environment platform=$platform flavor=$flavor mode=$mode transport=$transportLabel',
+      );
+      return started;
+    } catch (_) {
+      await started.close();
+      rethrow;
+    }
+  }
+
+  void _controllerLifecycle(String scopeId, bool opened) {
+    if (opened) {
+      _controllerScopes.add(scopeId);
+      lastControllerScope = scopeId;
+    } else if (_controllerScopes.remove(scopeId)) {
+      disposedControllers++;
+    }
+    mark(
+      opened ? 'controller_started' : 'controller_disposed',
+      scopeId: scopeId,
+    );
+    _publish();
+  }
+
+  static const pushedDetail = VfRoute(
+    name: 'detail',
+    pathParameters: {'id': 'same'},
+    queryParameters: {'source': 'push'},
+    arguments: 'p34-push',
+  );
+
+  Future<void> pushDetail() async {
+    final result = await router.push<String>(pushedDetail);
+    lastResult = result == 'detail-ok' ? 'detail-ok' : 'none';
+    mark(result == 'detail-ok' ? 'in_memory_result' : 'no_in_memory_result');
+  }
+
+  Future<void> tryGuardedDetail() async {
+    await router.push<void>(
+      const VfRoute(name: 'detail', pathParameters: {'id': 'blocked'}),
+    );
+    guardStatus = 'returned to ${router.current?.name ?? 'unknown'}';
+  }
+
+  Future<void> openUrlDetail() =>
+      router.go(VfRoute(uri: Uri.parse('/detail/same?source=link')));
+
+  Future<void> goHome() => router.go(const VfRoute(name: 'home'));
+
+  Future<void> popDetail() async {
+    if (!await router.pop('detail-ok')) await goHome();
+  }
+
+  Future<void> verifyEndpoint([AcceptanceController? controller]) async {
+    httpStatus = 'checking';
+    _publish();
+    try {
+      final endpoint = _endpoint('value');
+      final response =
+          await (controller?.requestValue(endpoint) ??
+              http.request('GET', endpoint));
+      _verifyValue(_json(response));
+      httpStatus = 'verified $environment interceptor';
+      mark('interceptor_verified');
+    } on VfFailure {
+      httpStatus = 'failed';
+      rethrow;
+    }
+  }
+
+  void startHeld(AcceptanceController controller) {
+    if (!canStartHeld) return;
+    heldStatus = 'waiting';
+    heldOutcome = 'none';
+    lateWrite = 'none';
+    _held = (controller: controller, outcome: _awaitHeld(controller));
+    mark('held_request_started');
+  }
+
+  Future<String> _awaitHeld(AcceptanceController controller) async {
+    try {
+      _verifyValue(_json(await controller.requestValue(_endpoint('delayed'))));
+      heldOutcome = 'completed';
+    } on VfFailure catch (failure) {
+      heldOutcome = failure.code;
+      if (failure.code != 'http_cancelled' && !_releasing) {
+        heldStatus = 'failed';
+        _held = null;
+      }
+    }
+    mark('held_request_settled', state: heldOutcome);
+    _publish();
+    return heldOutcome;
+  }
+
+  Future<void> checkHeld() async {
+    final held = _held;
+    if (held == null || !canCheckHeld) return;
+    final data = _json(await http.request('GET', _endpoint('stats')));
+    if (!identical(_held, held) || _releasing) return;
+    heldStatus = data['pendingDelayedRequests'] == 1 ? 'confirmed' : 'waiting';
+    if (heldStatus == 'confirmed') mark('held_request_confirmed');
+  }
+
+  Future<void> releaseHeld() async {
+    final held = _held;
+    if (held == null || !canReleaseHeld) return;
+    _releasing = true;
+    _publish();
+    try {
+      final data = _json(await http.request('POST', _endpoint('release')));
+      if (data['released'] != true) throw _invalidResponse;
+      final outcome = await held.outcome;
+      if (outcome != 'completed' && outcome != 'http_cancelled') {
+        throw VfFailure(
+          code: outcome,
+          operation: 'p34.release',
+          message: 'Held request failed.',
+        );
+      }
+      lateWrite = held.controller.applyReleasedValue()
+          ? 'applied'
+          : 'suppressed';
+      mark(
+        lateWrite == 'suppressed'
+            ? 'late_write_suppressed'
+            : 'late_write_applied',
+      );
+      heldStatus = 'released';
+      _held = null;
+    } finally {
+      _releasing = false;
+    }
+  }
+
+  Future<void> saveData() async {
+    await preferences.write(_preferenceKey, _saved);
+    if (nativeStorage.isSupported) {
+      await nativeStorage.write(_nativeSessionKey, _saved);
+    }
+    cache.write(_cacheKey, _saved);
+    await readData();
+    mark('fixture_data_saved');
+  }
+
+  Future<void> readData() async {
+    preferenceStatus = await preferences.read(_preferenceKey) == _saved
+        ? 'saved'
+        : 'empty';
+    cacheStatus = cache.read(_cacheKey) == _saved ? 'retained' : 'empty';
+    sessionStatus = await session.resolve(_sessionKey) == _saved
+        ? 'active'
+        : 'empty';
+    nativeSessionStatus = !nativeStorage.isSupported
+        ? 'unavailable'
+        : await nativeStorage.read(_nativeSessionKey) == _saved
+        ? 'saved'
+        : 'empty';
+    mark('fixture_data_read');
+  }
+
+  void selectArabic(bool enabled) {
+    locale.value = enabled ? const Locale('ar', 'EG') : const Locale('en');
+    mark(enabled ? 'locale_arabic_requested' : 'locale_english_requested');
+  }
+
+  Future<void> perform(FutureOr<void> Function() action) async {
+    actionError = 'none';
+    try {
+      await action();
+    } on VfFailure catch (failure) {
+      actionError = failure.code;
+      mark('action_failed', state: failure.code);
+    } finally {
+      _publish();
+    }
+  }
+
+  void mark(String operation, {String? scopeId, String? state}) {
+    bootstrap.diagnostics.record(
+      category: 'fixture',
+      severity: 'info',
+      moduleId: 'p34',
+      operation: operation,
+      scopeId: scopeId,
+      data: {'state': ?state},
+    );
+    debugPrint('VF_P34 $operation${state == null ? '' : ' state=$state'}');
+  }
+
+  Uri _endpoint(String operation) =>
+      bootstrap.config.apiBaseUrl.resolve('/fixture/$environment/$operation');
+
+  Map<Object?, Object?> _json(VfHttpResponse response) {
+    final data = response.data;
+    if (response.statusCode != 200 || data is! Map<Object?, Object?>) {
+      throw _invalidResponse;
+    }
+    return data;
+  }
+
+  void _verifyValue(Map<Object?, Object?> data) {
+    if (data['environment'] != environment ||
+        data['value'] != '$environment-fixture-value' ||
+        data['markerReceived'] != true) {
+      throw _invalidResponse;
+    }
+  }
+
+  static const _invalidResponse = VfFailure(
+    code: 'fixture_invalid_response',
+    operation: 'p34.http',
+    message:
+        'Expected the selected environment and synthetic interceptor marker.',
+  );
+
+  void _publish() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _held = null;
+    locale.dispose();
+    super.dispose();
+  }
+}

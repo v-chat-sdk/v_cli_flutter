@@ -1,0 +1,127 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'acceptance_controller.dart';
+import 'acceptance_flow.dart';
+import 'framework/vf.dart';
+
+final class AcceptanceHome extends StatelessWidget {
+  const AcceptanceHome({super.key, required this.flow, required this.stop});
+
+  final AcceptanceFlow flow;
+  final Future<void> Function() stop;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = KeyedLocalization.of(context);
+    final identity = flow.bootstrap.diagnostics.identity;
+    return Scaffold(
+      appBar: AppBar(title: const Text('VF acceptance')),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: flow,
+          builder: (_, _) => SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Environment: ${flow.environment}'),
+                Text('App: ${flow.settings.appName} (${identity.appId})'),
+                Text(
+                  'Platform: ${flow.platform} | Flavor: ${flow.flavor} | Mode: ${flow.mode}',
+                ),
+                Text('API origin: ${flow.bootstrap.config.apiBaseUrl.origin}'),
+                Text('Instance: ${identity.instanceId}'),
+                Text('Transport: ${flow.transportLabel}'),
+                Text(labels.translate('greeting')),
+                Text(labels.translate('fallback')),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    acceptanceButton(flow, 'Push detail', flow.pushDetail),
+                    acceptanceButton(
+                      flow,
+                      'Try guarded detail',
+                      flow.tryGuardedDetail,
+                    ),
+                    acceptanceButton(
+                      flow,
+                      'Open URL detail',
+                      flow.openUrlDetail,
+                    ),
+                    acceptanceButton(flow, 'Save fixture data', flow.saveData),
+                    acceptanceButton(flow, 'Read fixture data', flow.readData),
+                    acceptanceButton(
+                      flow,
+                      'Use Arabic',
+                      () => flow.selectArabic(true),
+                    ),
+                    acceptanceButton(
+                      flow,
+                      'Use English',
+                      () => flow.selectArabic(false),
+                    ),
+                    ElevatedButton(
+                      onPressed: stop,
+                      child: const Text('Stop runtime'),
+                    ),
+                    ...requestButtons(flow),
+                  ],
+                ),
+                Text('Preference: ${flow.preferenceStatus}'),
+                Text('Cache: ${flow.cacheStatus}'),
+                Text('Session: ${flow.sessionStatus}'),
+                Text('Native session: ${flow.nativeSessionStatus}'),
+                Text('Guard: ${flow.guardStatus}'),
+                ...scenarioStatus(flow),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget acceptanceButton(
+  AcceptanceFlow flow,
+  String label,
+  FutureOr<void> Function()? action,
+) => ElevatedButton(
+  onPressed: action == null ? null : () => unawaited(flow.perform(action)),
+  child: Text(label),
+);
+
+List<Widget> requestButtons(
+  AcceptanceFlow flow, {
+  AcceptanceController? controller,
+}) => [
+  acceptanceButton(
+    flow,
+    'Check endpoint',
+    () => flow.verifyEndpoint(controller),
+  ),
+  acceptanceButton(
+    flow,
+    'Check held request',
+    flow.canCheckHeld ? flow.checkHeld : null,
+  ),
+  acceptanceButton(
+    flow,
+    'Release held request',
+    flow.canReleaseHeld ? flow.releaseHeld : null,
+  ),
+];
+
+List<Widget> scenarioStatus(AcceptanceFlow flow) => [
+  Text(
+    'Controllers: ${flow.liveControllers} active, ${flow.disposedControllers} disposed',
+  ),
+  Text('Result: ${flow.lastResult}'),
+  Text('HTTP: ${flow.httpStatus}'),
+  Text('Held request: ${flow.heldStatus}'),
+  Text('Held outcome: ${flow.heldOutcome}'),
+  Text('Late write: ${flow.lateWrite}'),
+  if (flow.actionError != 'none') Text('Action error: ${flow.actionError}'),
+];

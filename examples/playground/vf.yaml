@@ -1,0 +1,56 @@
+schema_version: 1
+app:
+  name: playground
+  display_name: "Playground"
+  org: com.example
+  template: modular
+  composition: custom
+  modules: [state, router]
+  platforms:
+    - web
+environments:
+  dev:
+    role: development
+    flavor: dev
+    ios_scheme: dev
+    android_application_id: com.example.playground.dev
+    ios_bundle_id: com.example.playground.dev
+    display_name: "Playground DEV"
+    env_file: config/.env.dev
+    api_url: "https://dev-api.example.com"
+    web_origin: "https://dev.example.com"
+    web_port: 5171
+    storage_namespace: playground_dev
+    log_level: debug
+    debug_inspection: true
+    mcp_enabled: true
+  staging:
+    role: staging
+    flavor: staging
+    ios_scheme: staging
+    android_application_id: com.example.playground.staging
+    ios_bundle_id: com.example.playground.staging
+    display_name: "Playground STG"
+    env_file: config/.env.staging
+    api_url: "https://staging-api.example.com"
+    web_origin: "https://staging.example.com"
+    web_port: 5172
+    storage_namespace: playground_staging
+    log_level: info
+    debug_inspection: true
+    mcp_enabled: true
+  prod:
+    role: production
+    flavor: prod
+    ios_scheme: prod
+    android_application_id: com.example.playground
+    ios_bundle_id: com.example.playground
+    display_name: "Playground"
+    env_file: config/.env.prod
+    api_url: "https://api.example.com"
+    web_origin: "https://app.example.com"
+    web_port: 5173
+    storage_namespace: playground_prod
+    log_level: warning
+    debug_inspection: false
+    mcp_enabled: false

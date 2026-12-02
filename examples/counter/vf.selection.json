@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "starterSourceVersion": 5,
+  "starterAppearance": false,
+  "officialRecipeExtensions": [
+    "typedRoutes"
+  ],
+  "template": "vf.feature_first",
+  "projectName": "counter",
+  "organization": "com.example",
+  "composition": "full",
+  "modules": [
+    "state",
+    "router",
+    "http",
+    "storage",
+    "cache",
+    "i18n"
+  ],
+  "providers": {
+    "state": "state",
+    "navigation": "router",
+    "navigation.flutter_mount": "router",
+    "http": "http",
+    "storage.preferences": "storage.preferences",
+    "storage.native_secure": "storage.native_secure",
+    "cache": "cache",
+    "localization": "i18n"
+  },
+  "targets": [
+    "web"
+  ],
+  "starterSha256": {
+    "lib/main.dart": "c2e2410a4c2676eb93ec1d4c2eba3821133d68b2e77ff671d7874357ea2cb5ae",
+    "lib/framework/vf.dart": "50fbe99e5400048fa0371d0b34f535396288157483fcdda2488c7b000f7d55c6",
+    "lib/framework/starter_config.dart": "a405cdcd7eff2ac63b23dce7a869194afceee433a36217da20fc0f692a5fc5d1"
+  }
+}

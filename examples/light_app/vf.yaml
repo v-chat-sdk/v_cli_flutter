@@ -1,0 +1,58 @@
+schema_version: 1
+app:
+  name: light_app
+  display_name: "Light App"
+  org: com.example
+  template: modular
+  composition: custom
+  modules: [state, router, http]
+  platforms:
+    - android
+    - ios
+    - web
+environments:
+  dev:
+    role: development
+    flavor: dev
+    ios_scheme: dev
+    android_application_id: com.example.light_app.dev
+    ios_bundle_id: com.example.lightApp.dev
+    display_name: "Light App DEV"
+    env_file: config/.env.dev
+    api_url: "https://dev-api.example.com"
+    web_origin: "https://dev.example.com"
+    web_port: 5171
+    storage_namespace: light_app_dev
+    log_level: debug
+    debug_inspection: true
+    mcp_enabled: true
+  staging:
+    role: staging
+    flavor: staging
+    ios_scheme: staging
+    android_application_id: com.example.light_app.staging
+    ios_bundle_id: com.example.lightApp.staging
+    display_name: "Light App STG"
+    env_file: config/.env.staging
+    api_url: "https://staging-api.example.com"
+    web_origin: "https://staging.example.com"
+    web_port: 5172
+    storage_namespace: light_app_staging
+    log_level: info
+    debug_inspection: true
+    mcp_enabled: true
+  prod:
+    role: production
+    flavor: prod
+    ios_scheme: prod
+    android_application_id: com.example.light_app
+    ios_bundle_id: com.example.lightApp
+    display_name: "Light App"
+    env_file: config/.env.prod
+    api_url: "https://api.example.com"
+    web_origin: "https://app.example.com"
+    web_port: 5173
+    storage_namespace: light_app_prod
+    log_level: warning
+    debug_inspection: false
+    mcp_enabled: false

@@ -1,0 +1,9 @@
+V CLI Flutter is distributed under the MIT License. Third-party assets retain
+their own license terms.
+
+- The `vf_flutter` package includes Roboto starter fonts. See
+  `packages/vf_flutter/NOTICE` and the bundled Apache 2.0 license.
+- VF Commerce includes Noto Sans Arabic. See
+  `examples/ecommerce/assets/fonts/OFL-NotoSansArabic.txt`.
+- Published DevTools extension archives include the generated Flutter Web
+  dependency notices under `extension/devtools/build/assets/NOTICES`.

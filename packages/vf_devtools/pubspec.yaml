@@ -1,0 +1,12 @@
+name: vf_devtools
+description: Development-only Flutter DevTools extension for inspecting V CLI Flutter runtime state.
+version: 0.1.0-dev.1
+repository: https://github.com/v-chat-sdk/v_cli_flutter/tree/main/packages/vf_devtools
+issue_tracker: https://github.com/v-chat-sdk/v_cli_flutter/issues
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+
+dev_dependencies:
+  lints: 6.1.0

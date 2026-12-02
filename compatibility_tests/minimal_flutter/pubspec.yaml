@@ -1,0 +1,20 @@
+name: minimal_flutter
+description: Engine-free minimal Flutter consumer fixture for V CLI Flutter.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  vf_flutter: ^0.1.0-dev.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  lints: 6.1.0
+  vf_testing: ^0.1.0-dev.1

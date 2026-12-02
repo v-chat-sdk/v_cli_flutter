@@ -1,0 +1,99 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../lib/features/details/details_page.dart';
+import '../lib/features/details/details_route.dart';
+import '../lib/framework/vf.dart';
+import '../lib/main.dart';
+
+void main() {
+  testWidgets('the generated starter mounts independent typed route entries', (
+    tester,
+  ) async {
+    await tester.pumpWidget(createApp());
+    await tester.pumpAndSettle();
+    final root = VfScopeBinding.of(tester.element(find.byType(VfStarterApp)))
+        .root;
+    final router = await root.resolve(VfRouterModule.routerKey);
+    final mount = await root.resolve(VfRouterModule.mountKey);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig,
+      same(mount.routerConfig),
+    );
+
+    const target = DetailsRoute(id: 'a/b');
+    expect(target.uri.toString(), '/details/a%2Fb');
+    final firstResult = router.push<void>(target);
+    unawaited(firstResult);
+    await tester.pumpAndSettle();
+    final first = tester
+        .widget<DetailsPage>(find.byType(DetailsPage))
+        .controller;
+    final firstVisibility = VfRouteVisibility.of(
+      tester.element(find.byType(DetailsPage)),
+    );
+    expect(firstVisibility.value, isTrue);
+    expect(first.isInitialized, isTrue);
+    expect(find.text('a/b'), findsOneWidget);
+    expect(find.text('Count: 0'), findsOneWidget);
+    await tester.tap(find.text('Increment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Count: 1'), findsOneWidget);
+
+    final secondResult = router.push<void>(target);
+    unawaited(secondResult);
+    await tester.pumpAndSettle();
+    final second = tester
+        .widget<DetailsPage>(find.byType(DetailsPage))
+        .controller;
+    expect(second, isNot(same(first)));
+    expect(second.scope, isNot(same(first.scope)));
+    expect(second.isInitialized, isTrue);
+    expect(firstVisibility.value, isFalse);
+    expect(find.text('a/b'), findsOneWidget);
+    expect(find.text('Count: 0'), findsOneWidget);
+    await tester.tap(find.text('Increment'));
+    await tester.tap(find.text('Increment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Count: 2'), findsOneWidget);
+
+    expect(await withFrames(tester, router.pop<void>()), isTrue);
+    await withFrames(tester, secondResult);
+    await tester.pumpAndSettle();
+    expect(second.lifecycle, VfControllerLifecycle.disposed);
+    expect(firstVisibility.value, isTrue);
+    expect(first.isInitialized, isTrue);
+    expect(find.text('Count: 1'), findsOneWidget);
+
+    expect(await withFrames(tester, router.pop<void>()), isTrue);
+    await withFrames(tester, firstResult);
+    await tester.pumpAndSettle();
+    expect(first.lifecycle, VfControllerLifecycle.disposed);
+    expect(find.byType(DetailsPage), findsNothing);
+    expect(find.byType(VfStarterApp), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await withFrames(tester, root.close());
+  });
+}
+
+Future<T> withFrames<T>(WidgetTester tester, Future<T> work) async {
+  var settled = false;
+  unawaited(
+    work.then<void>(
+      (_) => settled = true,
+      onError: (Object _, StackTrace _) => settled = true,
+    ),
+  );
+  for (var frame = 0; frame < 60 && !settled; frame++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.runAsync(() async {});
+  }
+  expect(
+    settled,
+    isTrue,
+    reason: 'Expected navigation to settle in 60 frames.',
+  );
+  return work;
+}

@@ -1,0 +1,83 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'features/details/details_route.dart';
+import 'features/device_auth/device_auth.dart';
+import 'features/device_auth/device_auth_for_platform.dart';
+import 'features/device_auth/device_auth_prompt_gate.dart';
+import 'features/device_auth/device_auth_route.dart';
+import 'framework/generated_routes.dart';
+import 'framework/vf.dart';
+
+final class DeviceAuthProbeApp extends StatelessWidget {
+  const DeviceAuthProbeApp({super.key, this.createDeviceAuth});
+
+  final DeviceAuth Function()? createDeviceAuth;
+
+  @override
+  Widget build(BuildContext _) {
+    late VfFlutterRouterMount mount;
+    late VfRouter router;
+    return VfApp(
+      start: () async {
+        final promptGate = DeviceAuthPromptGate();
+        final started = await startVf(
+          modules: VfOfficialModuleSet(
+            routes: [
+              VfRouteDefinition(
+                path: '/',
+                name: 'home',
+                builder: (_, _) => Scaffold(
+                  appBar: AppBar(title: const Text('Connected generation')),
+                  body: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FilledButton(
+                          onPressed: () => unawaited(
+                            router.push<void>(const DetailsRoute(id: 'web')),
+                          ),
+                          child: const Text('Open generated details'),
+                        ),
+                        FilledButton(
+                          onPressed: () => unawaited(
+                            router.push<void>(const DeviceAuthRoute()),
+                          ),
+                          child: const Text('Open device authentication'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              ...vfGeneratedRoutes(),
+              DeviceAuthRoute.definition(
+                createDeviceAuth:
+                    createDeviceAuth ??
+                    () => deviceAuthForPlatform(promptGate: promptGate),
+              ),
+            ],
+            catalog: TranslationCatalog(
+              fallbackLocale: 'en',
+              translations: const {
+                'en': {'title': 'Connected generation'},
+              },
+            ),
+          ),
+        );
+        try {
+          router = await started.runtime.require(VfFlutterCapabilities.router);
+          mount = await started.runtime.require(
+            VfFlutterCapabilities.routerMount,
+          );
+          return started;
+        } on Object {
+          await started.close();
+          rethrow;
+        }
+      },
+      builder: (_) => MaterialApp.router(routerConfig: mount.routerConfig),
+    );
+  }
+}

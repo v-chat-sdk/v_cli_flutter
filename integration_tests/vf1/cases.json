@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "GX-NAV-01",
+      "priority": "P0",
+      "assertion": "Assert old instances close once, the new Home stays usable, and scope IDs differ.",
+      "tasks": [
+        "VF1-3.02",
+        "VF1-3.03"
+      ]
+    },
+    {
+      "id": "GX-NAV-02",
+      "priority": "P0",
+      "assertion": "In Playwright, load the nested URL directly and assert ancestor-before-child resolution and cleanup.",
+      "tasks": [
+        "VF1-3.02"
+      ]
+    },
+    {
+      "id": "GX-NAV-03",
+      "priority": "P0",
+      "assertion": "Assert child removal closes only the child and parent removal closes its descendants once.",
+      "tasks": [
+        "VF1-3.02"
+      ]
+    },
+    {
+      "id": "GX-NAV-04",
+      "priority": "P0",
+      "assertion": "Assert protected widget and controller do not exist before the decision, and nav handles permit/deny deterministically.",
+      "tasks": [
+        "VF1-3.01",
+        "VF1-3.02",
+        "VF1-8.02"
+      ]
+    },
+    {
+      "id": "GX-STATE-01",
+      "priority": "P1",
+      "assertion": "Update key A in a shared map. The A observer rebuilds with its new value, and the B observer retains its value and rebuild count.",
+      "tasks": [
+        "VF1-4.01"
+      ]
+    },
+    {
+      "id": "GX-STATE-02",
+      "priority": "P1",
+      "assertion": "Cancel source A, attach B, assert A delivers nothing further, then close and assert B cancellation.",
+      "tasks": [
+        "VF1-4.01"
+      ]
+    },
+    {
+      "id": "GX-I18N-01",
+      "priority": "P1",
+      "assertion": "Test nested keys, module merge and collision rules, locale fallback, and Flutter live updates.",
+      "tasks": [
+        "VF1-4.06"
+      ]
+    },
+    {
+      "id": "GX-SDK-01",
+      "priority": "P1",
+      "assertion": "Verify generated consumers and dev tooling per lane, including native tool availability and release checks. Keep a plain Flutter application-shell fixture that checks typed theme integration when validating an SDK lane.",
+      "tasks": [
+        "VF1-1.04",
+        "VF1-1.05",
+        "VF1-6.05",
+        "VF1-8.01",
+        "VF1-9.01",
+        "VF1-9.02",
+        "VF1-9.03",
+        "VF1-10.03"
+      ]
+    },
+    {
+      "id": "GX-STATE-03",
+      "priority": "P1",
+      "assertion": "Test subscriber count 2 to 1 to 0 to 1, correct live deliveries, and safe callback-triggered close for each supported observer bridge.",
+      "tasks": [
+        "VF1-4.01"
+      ]
+    },
+    {
+      "id": "GX-STATE-04",
+      "priority": "P0",
+      "assertion": "Assert cancellation precedes detachment and the disposed controller neither publishes readiness nor leaks resources.",
+      "tasks": [
+        "VF1-3.03"
+      ]
+    },
+    {
+      "id": "GX-SYNC-01",
+      "priority": "P0",
+      "assertion": "Prove terminal failure or configured retry is recorded and later eligible work proceeds or the queue reports an explicit blocked state.",
+      "tasks": [
+        "VF1-5.01",
+        "VF1-5.02",
+        "VF1-8.02"
+      ]
+    },
+    {
+      "id": "GX-STATE-05",
+      "priority": "P1",
+      "assertion": "If VF exposes atomic replacement, verify lazy, self and backed inputs, one notification on success, and zero partial writes on a throwing input.",
+      "tasks": [
+        "VF1-4.01"
+      ]
+    },
+    {
+      "id": "GX-NAV-05",
+      "priority": "P0",
+      "assertion": "Bounded conformance awaits for each displaced result, including repeated replacement and same-URI instances, with exactly-once settlement on both adapters.",
+      "tasks": [
+        "VF1-3.01",
+        "VF1-3.02"
+      ]
+    },
+    {
+      "id": "GX-CLI-01",
+      "priority": "P2",
+      "assertion": "For approved commands, preview the route, references and affected files, refuse ambiguous changes, and preserve user edits on failure. For documented editing, verify the sample project can be updated without orphaned wiring.",
+      "tasks": [
+        "VF1-6.04"
+      ]
+    },
+    {
+      "id": "GX-CLI-02",
+      "priority": "P0",
+      "assertion": "Retain literal-argv and failure tests, add installed CLI on SDK matrix plus Windows path handling.",
+      "tasks": [
+        "VF1-6.01",
+        "VF1-6.05",
+        "VF1-9.02"
+      ]
+    },
+    {
+      "id": "GX-NAV-06",
+      "priority": "P0",
+      "assertion": "Assert separate scope/controller identities, availability of the reopened instance, and exactly-once old cleanup.",
+      "tasks": [
+        "VF1-2.05",
+        "VF1-3.02",
+        "VF1-3.03"
+      ]
+    },
+    {
+      "id": "GX-DI-01",
+      "priority": "P1",
+      "assertion": "Assert the two lookups select different owners and the surviving widget remains valid after sibling disposal.",
+      "tasks": [
+        "VF1-1.02",
+        "VF1-1.03",
+        "VF1-2.02"
+      ]
+    },
+    {
+      "id": "GX-UI-01",
+      "priority": "P1",
+      "assertion": "Test injected presentation and ensure dismissing a sheet or dialog does not pop an unrelated page.",
+      "tasks": [
+        "VF1-2.05",
+        "VF1-4.02"
+      ]
+    },
+    {
+      "id": "GX-CLI-03",
+      "priority": "P0",
+      "assertion": "Verify failed generation preserves existing edits and retry succeeds without duplicate paths or registrations. Preserve already valid Dart syntax, including constructs supported by the declared SDK, in nearby developer code.",
+      "tasks": [
+        "VF1-3.01",
+        "VF1-3.04",
+        "VF1-3.05",
+        "VF1-6.02",
+        "VF1-6.03",
+        "VF1-6.04"
+      ]
+    },
+    {
+      "id": "GX-CLI-04",
+      "priority": "P1",
+      "assertion": "Assert formatter-clean output for valid input and zero writes with an actionable error for invalid config.",
+      "tasks": [
+        "VF1-6.02"
+      ]
+    },
+    {
+      "id": "GX-NAV-07",
+      "priority": "P0",
+      "assertion": "Record URL, shown page, controller identity, and cleanup for each step.",
+      "tasks": [
+        "VF1-3.02"
+      ]
+    },
+    {
+      "id": "GX-UI-02",
+      "priority": "P1",
+      "assertion": "Assert owned overlay teardown runs once, and the page and an unrelated overlay stay active.",
+      "tasks": [
+        "VF1-4.02"
+      ]
+    },
+    {
+      "id": "GX-HTTP-01",
+      "priority": "P1",
+      "assertion": "Assert unaffected sibling delivery and rejection of late local results from the canceled path.",
+      "tasks": [
+        "VF1-4.03"
+      ]
+    },
+    {
+      "id": "GX-SESSION-01",
+      "priority": "P0",
+      "assertion": "Prove pending work is discarded, namespaces stay isolated, no stale controller reactivates, and shared settings remain usable.",
+      "tasks": [
+        "VF1-2.01",
+        "VF1-2.02",
+        "VF1-2.03",
+        "VF1-2.04",
+        "VF1-2.05",
+        "VF1-5.02",
+        "VF1-8.02"
+      ]
+    },
+    {
+      "id": "GX-THEME-01",
+      "priority": "P1",
+      "assertion": "Verify routed and overlay widgets inherit custom theme data and the app restores its configured mode.",
+      "tasks": [
+        "VF1-4.02"
+      ]
+    },
+    {
+      "id": "GX-PERF-01",
+      "priority": "P1",
+      "assertion": "Record exact versions and commands, raw samples, retained resources after teardown, and run-to-run variance.",
+      "tasks": [
+        "VF1-1.00",
+        "VF1-7.01",
+        "VF1-10.01",
+        "VF1-10.03"
+      ]
+    },
+    {
+      "id": "GX-STATE-06",
+      "priority": "P1",
+      "assertion": "Deliver once while active; cancel an owned delay before closure and prove no late dialog or navigation can affect the next screen.",
+      "tasks": [
+        "VF1-4.01"
+      ]
+    },
+    {
+      "id": "GX-HTTP-02",
+      "priority": "P0",
+      "assertion": "Prove one refresh for eligible same-session callers, no replay for canceled or stale work, and the documented failure behavior.",
+      "tasks": [
+        "VF1-4.03"
+      ]
+    },
+    {
+      "id": "GX-I18N-02",
+      "priority": "P1",
+      "assertion": "Verify both variants are visible and translated after switching and restoring a saved locale. Preserve the Arabic RTL acceptance.",
+      "tasks": [
+        "VF1-4.06"
+      ]
+    },
+    {
+      "id": "GX-CLI-05",
+      "priority": "P0",
+      "assertion": "Verify bounded completion, no writes before acceptance, and stable JSON without prompts across the declared CLI hosts.",
+      "tasks": [
+        "VF1-6.01",
+        "VF1-9.02"
+      ]
+    },
+    {
+      "id": "GX-STORE-01",
+      "priority": "P1",
+      "assertion": "Verify a visible typed failure or recovery, valid surviving records, and no cross-account reads or unintended replay.",
+      "tasks": [
+        "VF1-2.03",
+        "VF1-2.04",
+        "VF1-4.04",
+        "VF1-5.01",
+        "VF1-5.02"
+      ]
+    },
+    {
+      "id": "GX-TEST-01",
+      "priority": "P1",
+      "assertion": "Verify no value or observer crosses test boundaries, disposing one leaves the other usable, and a fake can be injected via the public contract.",
+      "tasks": [
+        "VF1-1.02",
+        "VF1-1.03",
+        "VF1-8.01"
+      ]
+    },
+    {
+      "id": "credentials.physical",
+      "priority": "required",
+      "assertion": "Live provider restart fence, exact retired generation purge, and stale-write refusal after reopen."
+    },
+    {
+      "id": "app.android.runtime",
+      "priority": "required",
+      "assertion": "Physical Android device, generated app navigation and scope teardown."
+    },
+    {
+      "id": "app.ios.simulator",
+      "priority": "required",
+      "assertion": "Existing qualified iOS simulator app runtime and unsigned artifact."
+    },
+    {
+      "id": "app.ios.signed",
+      "priority": "required",
+      "assertion": "Signed release and execution on the explicitly selected physical iOS device."
+    },
+    {
+      "id": "app.web.runtime",
+      "priority": "required",
+      "assertion": "Cold loopback browser rendering, interactions, and same-app role-aware trace."
+    },
+    {
+      "id": "app.web.artifacts",
+      "priority": "required",
+      "assertion": "Profile and release artifacts and release diagnostic denial."
+    },
+    {
+      "id": "desktop.cli.macos",
+      "priority": "required",
+      "assertion": "Standalone macOS Dart-only CLI with Unicode argv."
+    },
+    {
+      "id": "desktop.cli.windows",
+      "priority": "required",
+      "assertion": "Standalone Windows Dart-only CLI with Unicode argv."
+    },
+    {
+      "id": "desktop.cli.linux",
+      "priority": "required",
+      "assertion": "Standalone Linux Dart-only CLI with Unicode argv."
+    },
+    {
+      "id": "desktop.macos.app",
+      "priority": "required",
+      "assertion": "macOS debug and release app runtime."
+    },
+    {
+      "id": "desktop.windows.app",
+      "priority": "required",
+      "assertion": "Windows debug and release app runtime and private ACL proof."
+    },
+    {
+      "id": "desktop.linux.app",
+      "priority": "required",
+      "assertion": "Linux debug and release app runtime."
+    },
+    {
+      "id": "ide.intellij",
+      "priority": "required",
+      "assertion": "Actual generated run entry, device, environment and shutdown."
+    },
+    {
+      "id": "ide.vscode",
+      "priority": "required",
+      "assertion": "Actual generated run entry, device, environment and shutdown."
+    },
+    {
+      "id": "ide.make",
+      "priority": "required",
+      "assertion": "Actual generated Make target preserving literal argv and environment."
+    },
+    {
+      "id": "observability.parity",
+      "priority": "required",
+      "assertion": "Exact same-session CLI, DevTools, MCP and retained safe operations."
+    },
+    {
+      "id": "regression.benchmarks",
+      "priority": "required",
+      "assertion": "Reproducible pinned comparison and required budget decisions."
+    },
+    {
+      "id": "release.package-provenance",
+      "priority": "required",
+      "assertion": "Independent resolution, package notices, public API and archive checks."
+    }
+  ]
+}

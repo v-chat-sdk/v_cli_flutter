@@ -1,0 +1,5 @@
+/.dart_tool/
+/build/
+!/extension/devtools/build/
+/extension/devtools/build/.last_build_id
+/analysis_options.yaml

@@ -1,0 +1,86 @@
+{
+  "name": "vf-local-observability",
+  "settings": {
+    "maxMessages": 5000,
+    "entriesOrder": "asc",
+    "leftColWidth": 300,
+    "drawerColWidth": 900,
+    "middlewares": [],
+    "correlationIdField": "trace",
+    "paintCorrelationIdCell": false
+  },
+  "columns": [
+    {
+      "id": "vf_time",
+      "name": "time",
+      "idx": 0,
+      "width": 210,
+      "hidden": false,
+      "faceted": false,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  const raw = ev && (ev.time || ev.timestamp);\n  return { text: raw ? String(raw) : \"-\" };\n}"
+    },
+    {
+      "id": "vf_severity",
+      "name": "severity",
+      "idx": 1,
+      "width": 95,
+      "hidden": false,
+      "faceted": true,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  return { text: ev && ev.severity ? String(ev.severity) : \"-\" };\n}"
+    },
+    {
+      "id": "vf_app",
+      "name": "app",
+      "idx": 2,
+      "width": 220,
+      "hidden": false,
+      "faceted": true,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  const id = ev && ev.identity ? ev.identity : null;\n  return { text: id && id.appId ? String(id.appId) : \"-\" };\n}"
+    },
+    {
+      "id": "vf_module",
+      "name": "module",
+      "idx": 3,
+      "width": 140,
+      "hidden": false,
+      "faceted": true,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  return { text: ev && ev.moduleId ? String(ev.moduleId) : \"-\" };\n}"
+    },
+    {
+      "id": "vf_category",
+      "name": "category",
+      "idx": 4,
+      "width": 120,
+      "hidden": false,
+      "faceted": true,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  return { text: ev && ev.category ? String(ev.category) : \"-\" };\n}"
+    },
+    {
+      "id": "vf_operation",
+      "name": "operation",
+      "idx": 5,
+      "width": 200,
+      "hidden": false,
+      "faceted": true,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  return { text: ev && ev.operation ? String(ev.operation) : \"-\" };\n}"
+    },
+    {
+      "id": "vf_trace",
+      "name": "trace",
+      "idx": 6,
+      "width": 220,
+      "hidden": false,
+      "faceted": false,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  const trace = ev && ev.traceId ? String(ev.traceId) : \"\";\n  return {\n    text: trace,\n    facets: trace ? [{ name: \"trace\", value: trace }] : []\n  };\n}"
+    },
+    {
+      "id": "vf_event_id",
+      "name": "eventId",
+      "idx": 7,
+      "width": 190,
+      "hidden": false,
+      "faceted": false,
+      "handlerTsCode": "(line: Message): CellHandler => {\n  const ev = line.is_json && line.json_content ? line.json_content : null;\n  return { text: ev && ev.eventId ? String(ev.eventId) : \"-\" };\n}"
+    }
+  ]
+}

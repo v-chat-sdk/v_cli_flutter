@@ -1,0 +1,33 @@
+name: Verify VF workspace
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-arm64:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set up the pinned Flutter SDK
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+      - name: Verify the locked workspace
+        run: flutter pub get --enforce-lockfile
+      - name: Bootstrap standalone consumers
+        run: dart run melos bootstrap
+      - name: Check retained lockfiles
+        run: git diff --exit-code -- pubspec.lock tool/vf_devtools_app/pubspec.lock
+      - name: Verify packages, examples, and community adapter
+        run: dart run melos run verify:all

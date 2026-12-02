@@ -1,0 +1,44 @@
+name: vf_commerce
+description: Deterministic VF commerce consumer without payments or real accounts.
+version: 0.0.1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  path_provider: ^2.1.5
+  v_cli_flutter: ^0.1.0-dev.1
+  v_platform: ^4.0.0
+  vf_contracts: ^0.1.0-dev.1
+  vf_core: ^0.1.0-dev.1
+  vf_storage: ^0.1.0-dev.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/catalog/
+  fonts:
+    - family: CommerceArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic.ttf
+    - family: Roboto
+      fonts:
+        - asset: packages/vf_flutter/starter_fonts/Roboto-Regular.ttf
+        - asset: packages/vf_flutter/starter_fonts/Roboto-Bold.ttf
+          weight: 700
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: system

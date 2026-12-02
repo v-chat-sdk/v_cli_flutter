@@ -1,0 +1,4 @@
+#include "Profile.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.vfCliDemo
+APP_DISPLAY_NAME = VF CLI Demo
+INFOPLIST_KEY_CFBundleDisplayName = VF CLI Demo

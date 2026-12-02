@@ -1,0 +1,17 @@
+name: reference_http
+description: Community reference adapter backed by Dart's package:http.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+
+dependencies:
+  http: ^1.6.0
+  vf_contracts: ^0.1.0-dev.1
+  vf_core: ^0.1.0-dev.1
+
+dev_dependencies:
+  lints: 6.1.0
+  test: 1.32.0
+  vf_testing: ^0.1.0-dev.1

@@ -1,0 +1,184 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:vf_acceptance/acceptance_app.dart';
+import 'package:vf_acceptance/acceptance_flow.dart';
+import 'package:vf_acceptance/framework/vf.dart';
+
+import '../test/acceptance_test_actions.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('live endpoint, platform navigation, and native retention', (
+    tester,
+  ) async {
+    final platform = defaultTargetPlatform;
+    expect(
+      kIsWeb,
+      isFalse,
+      reason: 'Run browser navigation through Playwright.',
+    );
+    expect(platform, anyOf(TargetPlatform.android, TargetPlatform.iOS));
+    final settings = VfStarterConfig.fromEnvironment();
+    final flow = AcceptanceFlow(settings: settings);
+    await tester.pumpWidget(AcceptanceApp(flow: flow));
+    await _waitFor(tester, 'Environment: ${settings.environment}');
+    expect(find.text('Transport: live Dio'), findsOneWidget);
+    expect(flow.flavor, settings.environment);
+    final verified = 'HTTP: verified ${settings.environment} interceptor';
+    await tapControl(tester, 'Check endpoint');
+    await _waitFor(tester, verified);
+    await tapControl(tester, 'Save fixture data');
+    await _waitFor(tester, 'Native session: saved');
+    expect(find.text('Preference: saved'), findsOneWidget);
+    expect(find.text('Cache: retained'), findsOneWidget);
+    final session = flow.session;
+
+    await tapControl(tester, 'Try guarded detail');
+    await _waitFor(tester, 'Guard: returned to home');
+    expect(flow.liveControllers, 0);
+    debugPrint('VF_P34_NATIVE guard_denied_before_scope');
+    await tapControl(tester, 'Push detail');
+    await _waitFor(tester, 'Count: 0');
+    final first = flow.lastControllerScope;
+    await tapControl(tester, 'Increment');
+    await _waitFor(tester, 'Count: 1');
+    await tapControl(tester, 'Push identical detail');
+    await _waitFor(tester, 'Count: 0');
+    final second = flow.lastControllerScope;
+    expect(second, isNot(first));
+    expect(flow.liveControllers, 2);
+    expect(find.text('Arguments: in-memory'), findsOneWidget);
+    await tapControl(tester, 'Start held request');
+    await _confirmHeld(tester);
+
+    if (platform == TargetPlatform.iOS) {
+      final navigator = Navigator.of(tester.element(find.text('Detail: same')));
+      await performIosSwipe(tester, navigator, commit: false);
+      expect(navigator.userGestureInProgress, isFalse);
+      expect(find.text('Scope: $second'), findsOneWidget);
+      expect(find.text('Held outcome: none'), findsOneWidget);
+      expect(flow.disposedControllers, 0);
+      debugPrint('VF_P34_NATIVE ios_swipe_cancelled owner_retained');
+      await performIosSwipe(tester, navigator, commit: true);
+      debugPrint('VF_P34_NATIVE ios_swipe_committed');
+    } else {
+      // Exercises the platform back dispatcher on-device. The separate live
+      // adb KEYCODE_BACK run supplies evidence for actual OS button delivery.
+      expect(await WidgetsBinding.instance.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      debugPrint('VF_P34_NATIVE android_flutter_back_dispatched');
+    }
+
+    await _waitFor(tester, 'Scope: $first');
+    await _waitFor(tester, 'Held outcome: http_cancelled');
+    expect(find.text('Count: 1'), findsOneWidget);
+    expect(flow.liveControllers, 1);
+    expect(flow.disposedControllers, 1);
+    await tapControl(tester, 'Release held request');
+    await _waitFor(tester, 'Late write: suppressed');
+    expect(find.text('Count: 1'), findsOneWidget);
+    await tapControl(tester, 'Pop with result');
+    await _waitFor(tester, 'Result: detail-ok');
+    expect(flow.liveControllers, 0);
+    expect(flow.disposedControllers, 2);
+    await tapControl(tester, 'Read fixture data');
+    await _waitFor(tester, 'Cache: retained');
+    expect(find.text('Preference: saved'), findsOneWidget);
+    expect(find.text('Native session: saved'), findsOneWidget);
+    expect(session.isOpen, isTrue);
+
+    await tapControl(tester, 'Use Arabic');
+    await _waitFor(tester, 'مرحبًا');
+    final fallback = find.text('Fallback label');
+    expect(Directionality.of(tester.element(fallback)), TextDirection.rtl);
+    await tapControl(tester, 'Use English');
+    await _waitFor(tester, 'Hello');
+    expect(Directionality.of(tester.element(fallback)), TextDirection.ltr);
+    await tapControl(tester, 'Stop runtime');
+    await _waitFor(tester, 'Runtime: stopped');
+    expect(flow.bootstrap.runtime.root.isOpen, isFalse);
+    expect(session.isOpen, isFalse);
+    expect(flow.http.isClosed, isTrue);
+    expect(flow.preferences.isClosed, isTrue);
+    expect(flow.nativeStorage.isClosed, isTrue);
+    expect(() => flow.cache.read('p34_cache'), throwsStateError);
+
+    final reopened = AcceptanceFlow(settings: settings);
+    await tester.pumpWidget(AcceptanceApp(key: UniqueKey(), flow: reopened));
+    await _waitFor(tester, 'Environment: ${settings.environment}');
+    await tapControl(tester, 'Read fixture data');
+    await _waitFor(tester, 'Native session: saved');
+    expect(find.text('Preference: saved'), findsOneWidget);
+    expect(find.text('Cache: empty'), findsOneWidget);
+    expect(
+      reopened.bootstrap.diagnostics.identity.instanceId,
+      isNot(flow.bootstrap.diagnostics.identity.instanceId),
+    );
+    debugPrint(
+      'VF_P34_NATIVE prefs_and_secure_session_retained across_runtime_restart',
+    );
+    await tapControl(tester, 'Stop runtime');
+    await _waitFor(tester, 'Runtime: stopped');
+    expect(tester.takeException(), isNull);
+  });
+
+  const isolationProbe = String.fromEnvironment('VF_STORAGE_ISOLATION_PROBE');
+  if (isolationProbe.isNotEmpty) {
+    testWidgets('native namespaces exclude other environment data', (
+      tester,
+    ) async {
+      final settings = VfStarterConfig.fromEnvironment();
+      final flow = AcceptanceFlow(settings: settings);
+      await tester.pumpWidget(AcceptanceApp(flow: flow));
+      await _waitFor(tester, 'Environment: ${settings.environment}');
+      expect(flow.nativeStorage.isSupported, isTrue);
+
+      final key = 'vf_acceptance_isolation_$isolationProbe';
+      final environment = settings.environment;
+      expect(await flow.preferences.read(key), isNull);
+      expect(await flow.nativeStorage.read(key), isNull);
+      expect(flow.cache.read(key), isNull);
+
+      await flow.preferences.write(key, environment);
+      await flow.nativeStorage.write(key, environment);
+      expect(await flow.preferences.read(key), environment);
+      expect(await flow.nativeStorage.read(key), environment);
+      debugPrint('VF_P34_NATIVE environment=$environment storage_isolated');
+
+      await tapControl(tester, 'Stop runtime');
+      await _waitFor(tester, 'Runtime: stopped');
+    });
+  }
+}
+
+Future<void> _waitFor(WidgetTester tester, String text) async {
+  final target = find.text(text);
+  final elapsed = Stopwatch()..start();
+  while (target.evaluate().isEmpty &&
+      elapsed.elapsed < const Duration(seconds: 8)) {
+    await tester.pump(const Duration(milliseconds: 32));
+  }
+  expect(
+    target,
+    findsOneWidget,
+    reason: 'Waiting for the fixture status $text',
+  );
+}
+
+Future<void> _confirmHeld(WidgetTester tester) async {
+  final confirmed = find.text('Held request: confirmed');
+  final elapsed = Stopwatch()..start();
+  while (confirmed.evaluate().isEmpty &&
+      elapsed.elapsed < const Duration(seconds: 8)) {
+    await tapControl(tester, 'Check held request');
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(
+    confirmed,
+    findsOneWidget,
+    reason: 'The server must observe the held request before navigation.',
+  );
+}

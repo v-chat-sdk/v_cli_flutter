@@ -1,0 +1,36 @@
+import 'framework/vf.dart';
+
+final class AcceptanceController extends VfController {
+  AcceptanceController({
+    required VfScope owner,
+    required VfScopeInspection inspection,
+    required this._http,
+    required this._onLifecycle,
+  }) : _owner = owner,
+       super.forRegistration(
+         scope: owner,
+         observe: inspection.observeController,
+       );
+
+  final VfScope _owner;
+  final VfHttpClient _http;
+  final void Function(bool) _onLifecycle;
+
+  late final FlutterSignal<int> count;
+
+  @override
+  void onInit() {
+    count = ownSignal(0.obs);
+    _onLifecycle(true);
+  }
+
+  @override
+  void onDispose() => _onLifecycle(false);
+
+  void increment() => updateIfActive(count, (value) => value + 1);
+
+  Future<VfHttpResponse> requestValue(Uri endpoint) =>
+      _http.request('GET', endpoint, cancellation: _owner.cancellation);
+
+  bool applyReleasedValue() => updateIfActive(count, (value) => value + 1);
+}

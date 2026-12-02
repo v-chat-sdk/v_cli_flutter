@@ -1,0 +1,26 @@
+name: vf_storage
+description: Preferences, secure storage capabilities, and session-fenced journals for V CLI Flutter.
+version: 0.1.0-dev.1
+repository: https://github.com/v-chat-sdk/v_cli_flutter/tree/main/packages/vf_storage
+issue_tracker: https://github.com/v-chat-sdk/v_cli_flutter/issues
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
+  sqlite3: ^3.9.1
+  vf_contracts: ^0.1.0-dev.1
+  vf_flutter: ^0.1.0-dev.1
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  lints: 6.1.0
+  flutter_test:
+    sdk: flutter

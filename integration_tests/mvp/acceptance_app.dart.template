@@ -1,0 +1,94 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'acceptance_detail.dart';
+import 'acceptance_flow.dart';
+import 'acceptance_home.dart';
+import 'framework/vf.dart';
+
+final class AcceptanceApp extends StatefulWidget {
+  const AcceptanceApp({super.key, required this.flow});
+
+  final AcceptanceFlow flow;
+
+  @override
+  State<AcceptanceApp> createState() => _AcceptanceAppState();
+}
+
+final class _AcceptanceAppState extends State<AcceptanceApp> {
+  String? _shutdown;
+  AcceptanceFlow get _flow => widget.flow;
+
+  Future<void> _stop() async {
+    setState(() => _shutdown = 'stopping');
+    // Let VfApp unmount the Router before its owned runtime is closed.
+    await WidgetsBinding.instance.endOfFrame;
+    try {
+      await _flow.bootstrap.close();
+      _flow.mark('runtime_stopped');
+      if (mounted) setState(() => _shutdown = 'stopped');
+    } on VfFailure catch (failure) {
+      if (mounted) setState(() => _shutdown = failure.code);
+    }
+  }
+
+  @override
+  void dispose() {
+    _flow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shutdown = _shutdown;
+    if (shutdown != null) {
+      return MaterialApp(
+        home: Scaffold(body: Center(child: Text('Runtime: $shutdown'))),
+      );
+    }
+    return VfApp(
+      start: () => _flow.start([
+        VfRouteDefinition(
+          name: 'home',
+          path: '/',
+          builder: (_, _) => AcceptanceHome(flow: _flow, stop: _stop),
+        ),
+        VfRouteDefinition(
+          name: 'detail',
+          path: '/detail/:id',
+          builder: (context, route) => AcceptanceDetail(
+            flow: _flow,
+            owner: VfScopeBinding.of(context),
+            route: route,
+          ),
+        ),
+      ]),
+      loading: const Center(child: CircularProgressIndicator()),
+      errorBuilder: (_, error, _) => MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Text(
+              'Startup error: ${error is VfFailure ? error.code : 'unexpected'}',
+            ),
+          ),
+        ),
+      ),
+      builder: (_) => ValueListenableBuilder(
+        valueListenable: _flow.locale,
+        builder: (_, locale, _) => MaterialApp.router(
+          title: _flow.settings.appName,
+          routerConfig: _flow.router.native,
+          locale: locale,
+          supportedLocales: _flow.catalog.supportedLocales,
+          localeListResolutionCallback:
+              _flow.catalog.localeListResolutionCallback,
+          localizationsDelegates: [
+            _flow.catalog.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+        ),
+      ),
+    );
+  }
+}

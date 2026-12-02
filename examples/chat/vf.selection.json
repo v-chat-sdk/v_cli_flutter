@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "starterSourceVersion": 5,
+  "starterAppearance": false,
+  "officialRecipeExtensions": [
+    "typedRoutes"
+  ],
+  "template": "vf.feature_first",
+  "projectName": "chat",
+  "organization": "com.example",
+  "composition": "custom",
+  "modules": [
+    "state",
+    "router"
+  ],
+  "providers": {
+    "state": "state",
+    "navigation": "router",
+    "navigation.flutter_mount": "router"
+  },
+  "targets": [
+    "web"
+  ],
+  "starterSha256": {
+    "lib/main.dart": "3a70bd51b31900e7e4a8b5d6c956ef38f11f4acc2ee972cbd0a3f14bd2dcb7db",
+    "lib/framework/vf.dart": "087d8eb57075b0234016fc730ab20baaa7596c387375d1e4ba9eee7afb32ed44",
+    "lib/framework/starter_config.dart": "97ca7c51f8270db4ad389e0f41995eb08df4176213d4522d941cf18c59512efd"
+  }
+}

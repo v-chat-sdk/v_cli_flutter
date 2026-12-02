@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- Select one device matching the configuration's platform in the Flutter toolbar. -->
+  <configuration default="false" name="Production (Native)" type="FlutterRunConfigurationType" factoryName="Flutter">
+    <option name="additionalArgs" value="--dart-define-from-file=config/.env.prod --dart-define=VF_NATIVE_FLAVOR=prod" />
+    <option name="buildFlavor" value="prod" />
+    <option name="filePath" value="$PROJECT_DIR$/lib/main.dart" />
+    <method v="2" />
+  </configuration>
+  <configuration default="false" name="Production (Web)" type="ShConfigurationType">
+    <option name="SCRIPT_TEXT" value="vf run prod --device web-server" />
+    <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="EXECUTE_IN_TERMINAL" value="true" />
+    <option name="EXECUTE_SCRIPT_FILE" value="false" />
+    <method v="2" />
+  </configuration>
+</component>

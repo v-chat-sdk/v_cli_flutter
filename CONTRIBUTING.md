@@ -1,0 +1,5 @@
+# Contributing (proposed policy)
+
+Start with README, ARCHITECTURE, AGENTS, and the package README. For a bug, report SDK/package versions, platform, reproducible steps, expected/actual behavior and sanitized logs. Never submit credentials or private data. For small fixes, open a focused PR with a regression test and documentation. For public API, package boundaries, security, defaults or breaking behavior, start an RFC before implementation. Discuss large new features before writing them.
+
+PRs require relevant format/analyze/test evidence, dependency boundary checks, ownership/error semantics and diagnostics where applicable. Maintainers review compatibility and privacy. Clearly disclose AI-assisted work where required by repository policy and verify it yourself. No fabricated tests or benchmarks. Avoid unrelated rewrites. Community packages usually live in independent repositories and can be proposed to the catalog after conformance checks. Publication requires authorized maintainers.

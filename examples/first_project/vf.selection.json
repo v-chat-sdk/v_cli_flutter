@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "starterSourceVersion": 5,
+  "template": "vf.feature_first",
+  "projectName": "first_project",
+  "organization": "com.example",
+  "composition": "full",
+  "modules": [
+    "state",
+    "router",
+    "http",
+    "storage",
+    "cache",
+    "i18n"
+  ],
+  "providers": {
+    "state": "state",
+    "navigation": "router",
+    "navigation.flutter_mount": "router",
+    "http": "http",
+    "storage.preferences": "storage.preferences",
+    "storage.native_secure": "storage.native_secure",
+    "cache": "cache",
+    "localization": "i18n"
+  },
+  "targets": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "starterSha256": {
+    "lib/main.dart": "720bd3322d4dde61ac8d44017734d477dd323720bbe212e566ff8ec3b84b8312",
+    "lib/framework/vf.dart": "3bdf56bf10462b714fccc60b8917928aa234b440a39e3877dbf50e948ee7418e",
+    "lib/framework/starter_config.dart": "7ffa8494b6ac24f1de99df242eb03e38000938791d7a68786c67b9d5faed1baa",
+    "lib/framework/app_preferences_support.dart": "ac6b36bbb4c3516441c2e2c86fa58bbcdb90e057da7b7ee6dd0b8cdf070812df"
+  }
+}

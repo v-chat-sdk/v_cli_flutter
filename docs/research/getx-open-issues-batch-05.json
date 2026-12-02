@@ -1,0 +1,1659 @@
+{
+  "title": "GetX open issues review batch 05",
+  "review_date": "2026-11-28",
+  "source_manifest": "getx-open-issues/manifest.json",
+  "prior_reviews": [
+    "docs/research/getx-open-issues-pilot.json",
+    "docs/research/getx-open-issues-batch-02.json",
+    "docs/research/getx-open-issues-batch-03.json",
+    "docs/research/getx-open-issues-batch-04.json"
+  ],
+  "existing_tracker": "docs/research/getx-issue-coverage.json",
+  "selection": "Three disjoint groups of 15, balanced to 44–46 exported comments each.",
+  "evidence_boundary": "Individual reports retain their upstream context and link to specific VF evidence. Related report variants are grouped into scoped assertions.",
+  "coverage": {
+    "issues_reviewed": 45,
+    "exported_comments_reviewed": 134,
+    "github_comment_count_for_reviewed_issues": 134,
+    "incomplete_issue_numbers": [],
+    "issue_numbers_without_exported_body": [],
+    "dispositions": {
+      "documentation candidate": 13,
+      "existing VF evidence": 19,
+      "later scope decision": 3,
+      "verification candidate": 10
+    },
+    "total_issues_reviewed_with_prior_batches": 182,
+    "total_exported_comments_reviewed_with_prior_batches": 760,
+    "snapshot_issue_count": 519,
+    "snapshot_issues_remaining": 337
+  },
+  "batches": [
+    {
+      "topic": "Navigation, startup and route data",
+      "issue_numbers": [
+        1077,
+        2262,
+        3453,
+        1581,
+        1870,
+        2241,
+        2380,
+        2407,
+        1434,
+        2579,
+        1975,
+        2836,
+        2844,
+        2879,
+        2925
+      ]
+    },
+    {
+      "topic": "Route owners and reactive controllers",
+      "issue_numbers": [
+        2573,
+        3008,
+        3078,
+        3093,
+        1458,
+        1655,
+        1812,
+        1908,
+        2170,
+        2771,
+        2821,
+        2545,
+        3280,
+        2638,
+        3161
+      ]
+    },
+    {
+      "topic": "Platform navigation and presentation",
+      "issue_numbers": [
+        2742,
+        2911,
+        1165,
+        1949,
+        2122,
+        2143,
+        2161,
+        2196,
+        2337,
+        2357,
+        2871,
+        3188,
+        3360,
+        1433,
+        1863
+      ]
+    }
+  ],
+  "merged_follow_ups": [
+    {
+      "area": "Direct entry and public fallback on Web",
+      "issue_numbers": [
+        2407,
+        1165
+      ],
+      "prior_issue_numbers": [
+        3367,
+        2981
+      ],
+      "action": "Use a correctly configured path-based SPA host. Visit an unknown address in a cold tab and verify the public fallback renders without constructing unrelated route owners or throwing a navigator-key exception."
+    },
+    {
+      "area": "Notification delivery to a ready router",
+      "issue_numbers": [
+        1077
+      ],
+      "prior_issue_numbers": [
+        2138,
+        1924
+      ],
+      "action": "Verify that a terminated-app notification produces one destination intent after router and session readiness. Record its single dispatch separately from a normal Web direct link."
+    },
+    {
+      "area": "Nested navigation state and results",
+      "issue_numbers": [
+        2262,
+        2638
+      ],
+      "prior_issue_numbers": [
+        1021,
+        3111
+      ],
+      "action": "Correlate the committed current route, the event instance and exact navigator placement when a nested detail pushes to the root and returns."
+    },
+    {
+      "area": "Overlapping navigation and retained lower owners",
+      "issue_numbers": [
+        1581,
+        3093,
+        3280
+      ],
+      "prior_issue_numbers": [
+        1759,
+        2163,
+        2270
+      ],
+      "action": "Extend an existing route-owner fixture with overlapping commands and same-name replacement. Check the owner of each committed entry and preserve the independent lower stack scope."
+    }
+  ],
+  "issues": [
+    {
+      "number": 1077,
+      "title": "The getter 'page' was called on null - When receiving FCM Notification (App terminated)",
+      "url": "https://github.com/jonataslaw/getx/issues/1077",
+      "source": "getx-open-issues/issues/001077-the-getter-page-was-called-on-null-when-receiving-fcm-notification-app-terminate/001077-the-getter-page-was-called-on-null-when-receiving-fcm-notification-app-terminate.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "issue_body_available": true,
+      "classification": "historical cold notification crash report",
+      "reported_behavior": "A terminated Android app reportedly failed during startup when opened from a notification containing data with a route. The same app reportedly opened from the background and from a notification without the data payload.",
+      "comment_findings": "The reporter clarified that the failure required process termination. A contributor suggested checking initialization and background handling. Another commenter reproduced the terminated-state symptom, and a later commenter suspected the data.route field and recommended a fully qualified path or fallback. The export does not isolate the failing component.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1077#issuecomment-789655901",
+        "https://github.com/jonataslaw/getx/issues/1077#issuecomment-1162856886",
+        "https://github.com/jonataslaw/getx/issues/1077#issuecomment-3273743564"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_flutter",
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:71 holds cold admission before any protected bindings and verifies the ordered chain when admitted.",
+          "packages/vf_flutter/README.md:86 documents that the selected router mount is checked before app readiness."
+        ],
+        "proposed_action": "Merge with prior #2138 and #1924. Deliver one synthetic cold-start notification before mount, verify one dispatch after router and session readiness, and exercise an unsupported route field through the same safe fallback check as #2407."
+      }
+    },
+    {
+      "number": 2262,
+      "title": "Failed to get the current route name of nested route.",
+      "url": "https://github.com/jonataslaw/getx/issues/2262",
+      "source": "getx-open-issues/issues/002262-failed-to-get-the-current-route-name-of-nested-route/002262-failed-to-get-the-current-route-name-of-nested-route.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "issue_body_available": true,
+      "classification": "nested current-route report with partial workaround",
+      "reported_behavior": "A nested navigator reportedly returned the root route through Get.currentRoute, which made it unsuitable as a duplicate-navigation check.",
+      "comment_findings": "A commenter’s onGenerateRoute cache failed after nested Back. Another commenter showed a delegate lookup, with no confirmation that it remains correct after that pop sequence.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2262#issuecomment-1095082823",
+        "https://github.com/jonataslaw/getx/issues/2262#issuecomment-2668905300",
+        "https://github.com/jonataslaw/getx/issues/2262#issuecomment-2668955511"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_contracts"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:881 proves the adapter reports the retained child after tab reselection and that the exact child identity remains visible.",
+          "packages/vf_contracts/lib/src/vf_router.dart:16 defines navigation event instance IDs and route data. The typed route entry at line 31 provides the navigator ID."
+        ],
+        "proposed_action": "Merge with prior #1021. Push and close a nested detail, assert current reports the committed child and then the restored branch page, and correlate entered and removed instance IDs with the child handle and its navigator.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/vf_router/test/nested_navigation_test.dart:920",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/vf_router.final.log",
+          "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+          "scope": "A native GoRouter push from tab detail reached the root navigator. Its exact handle returned one result and one removal event. The original detail ID, detail scope and both tab owners survived, with the inactive tab hidden."
+        }
+      }
+    },
+    {
+      "number": 3453,
+      "title": "Error: 'CupertinoPageTransitionsBuilder' isn't a type with flutter 3.44",
+      "url": "https://github.com/jonataslaw/getx/issues/3453",
+      "source": "getx-open-issues/issues/003453-error-cupertinopagetransitionsbuilder-isn-t-a-type-with-flutter-3-44/003453-error-cupertinopagetransitionsbuilder-isn-t-a-type-with-flutter-3-44.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "issue_body_available": true,
+      "classification": "historical upstream SDK compilation regression with contributor fix report",
+      "reported_behavior": "A GetX prerelease reportedly failed to compile against Flutter 3.44 because its routing code referenced CupertinoPageTransitionsBuilder through the old export.",
+      "comment_findings": "One user reproduced the failure. A contributor said it was fixed in linked issue #3445, and another commenter identified the reported Cupertino export change. The thread does not establish a released fixed version.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3453#issuecomment-4505075133",
+        "https://github.com/jonataslaw/getx/issues/3453#issuecomment-4539863336",
+        "https://github.com/jonataslaw/getx/issues/3453#issuecomment-5665852473"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-SDK-01"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:1212 builds CupertinoPage directly in the platform-transition branch.",
+          "packages/vf_router/test/route_lifecycle_test.dart:42 uses a Cupertino app to exercise official route-lifetime behavior.",
+          "docs/testing/vf-1.0-local-followup.md:9 keeps newer stable SDK compatibility in a separate qualification lane."
+        ],
+        "proposed_action": "Retain as SDK matrix motivation. Reuse the existing Cupertino route smoke when running each supported candidate SDK and record the actual Flutter version."
+      }
+    },
+    {
+      "number": 1581,
+      "title": "Push multiple routes dynamically",
+      "url": "https://github.com/jonataslaw/getx/issues/1581",
+      "source": "getx-open-issues/issues/001581-push-multiple-routes-dynamically/001581-push-multiple-routes-dynamically.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "nested deep-link feature request",
+      "reported_behavior": "The reporter wanted one machine-settings URI to build a list, detail, and settings hierarchy so Back goes to each parent in sequence.",
+      "comment_findings": "A second user requested the capability. Another commenter suggested parsing route segments manually. No maintained solution was demonstrated in the thread.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1581#issuecomment-870594499",
+        "https://github.com/jonataslaw/getx/issues/1581#issuecomment-1333585824"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-02",
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:100 enters a parameterized nested URL and checks its ancestor and child input values.",
+          "packages/vf_router/test/nested_navigation_test.dart:129 checks ancestor-first binding, and the subsequent exact child close preserves the mounted parent.",
+          "packages/vf_router/README.md:40 describes an explicit parent definition and ordered ancestor admission."
+        ],
+        "proposed_action": "Use the existing declared nested-route recipe and cold-link evidence. Add a deeper consumer-specific hierarchy only if its Back sequence differs from the currently supported parent-child behavior."
+      }
+    },
+    {
+      "number": 1870,
+      "title": "`Get.previous` returns wrong route?",
+      "url": "https://github.com/jonataslaw/getx/issues/1870",
+      "source": "getx-open-issues/issues/001870-get-previous-returns-wrong-route/001870-get-previous-returns-wrong-route.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "route telemetry report with ambiguous previous semantics",
+      "reported_behavior": "On B-to-A pop, the reporter expected telemetry to show the departed route B, but their observer showed A as both the current and previous route.",
+      "comment_findings": "Two users echoed the concern. A commenter suggested observing Flutter routes directly. The export shows competing meanings of previous and supplies no package fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1870#issuecomment-1217104414",
+        "https://github.com/jonataslaw/getx/issues/1870#issuecomment-1459086468",
+        "https://github.com/jonataslaw/getx/issues/1870#issuecomment-1594299549"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_contracts",
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_contracts/lib/src/vf_router.dart:16 defines entered, removed and visibility event records carrying exact instance and route data.",
+          "packages/vf_router/test/nested_navigation_test.dart:745 correlates the removed event with the original entry. The test then closes the replacement and checks that current returns to the exact lower entry."
+        ],
+        "proposed_action": "Explain how to derive departed and restored routes from events and committed current state. Use a synthetic A push B pop A example and fold nested event assertions into prior #1021."
+      }
+    },
+    {
+      "number": 2241,
+      "title": "page transition not working in named routing",
+      "url": "https://github.com/jonataslaw/getx/issues/2241",
+      "source": "getx-open-issues/issues/002241-page-transition-not-working-in-named-routing/002241-page-transition-not-working-in-named-routing.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "named-transition configuration support report",
+      "reported_behavior": "A configured default Cupertino transition reportedly worked for a direct push but was absent when using named routes declared in MaterialApp.routes.",
+      "comment_findings": "Replies suggested moving definitions into getPages, adding a transition duration, or removing per-page overrides. Their reported configurations differ, so they establish practical setup friction more clearly than one root cause.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2241#issuecomment-1642046856",
+        "https://github.com/jonataslaw/getx/issues/2241#issuecomment-1878452144",
+        "https://github.com/jonataslaw/getx/issues/2241#issuecomment-2016450778"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-SDK-01"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:40 defines platform, fade and no-transition choices on the route declaration.",
+          "packages/vf_router/test/recipe_route_presentation_test.dart:123 checks the selected transition maps to the expected Flutter page type through the official router mount."
+        ],
+        "proposed_action": "Point consumers to the single route declaration and selected transition. Keep named and direct cases on the same definition where a generated application needs additional visual verification."
+      }
+    },
+    {
+      "number": 2380,
+      "title": "getx middleware and route arguments (GetX example_nav2)",
+      "url": "https://github.com/jonataslaw/getx/issues/2380",
+      "source": "getx-open-issues/issues/002380-getx-middleware-and-route-arguments-getx-example-nav2/002380-getx-middleware-and-route-arguments-getx-example-nav2.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "guarded nested argument loss report",
+      "reported_behavior": "A nested seller-route push accepted an in-memory product payload without middleware. The payload became null when the middleware reconstructed the navigation input from its URL.",
+      "comment_findings": "The replies ask for updates and point to a separate discussion. The export contains no confirmed upstream fix, and the sample reconstructs the destination from location alone.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2380#issuecomment-1186121247",
+        "https://github.com/jonataslaw/getx/issues/2380#issuecomment-1743575495",
+        "https://github.com/jonataslaw/getx/issues/2380#issuecomment-3718293893"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-NAV-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/navigation_contract_test.dart:125 specifically preserves an explicitly forwarded process-local argument through a redirect while excluding it from history state.",
+          "packages/vf_router/test/nested_navigation_test.dart:591 shows a nested guard reading the admitted parent's arguments and restoring the lower parent's own arguments after pop.",
+          "packages/vf_router/README.md:42 explains typed per-entry input and the fallback for direct URL entry."
+        ],
+        "proposed_action": "Merge into prior #3037 and #2935. Distinguish an allow decision preserving the incoming snapshot from a redirect that uses the replacement destination's explicitly approved arguments."
+      }
+    },
+    {
+      "number": 2407,
+      "title": "unknownRoute not work in flutter 3.0.2",
+      "url": "https://github.com/jonataslaw/getx/issues/2407",
+      "source": "getx-open-issues/issues/002407-unknownroute-not-work-in-flutter-3-0-2/002407-unknownroute-not-work-in-flutter-3-0-2.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "unknown-route fallback report",
+      "reported_behavior": "On Flutter 3.0.2, an unknown path reportedly showed the root page despite the app declaring an unknown-route page.",
+      "comment_findings": "The original user said an older release behaved differently. Another user moved the landing definition from / to /start_page and the reporter thanked them. The thread does not confirm a package-wide fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2407#issuecomment-1152798943",
+        "https://github.com/jonataslaw/getx/issues/2407#issuecomment-1159486910",
+        "https://github.com/jonataslaw/getx/issues/2407#issuecomment-1162617440"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-02",
+          "GX-NAV-04"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:109 wires a public fallback as GoRouter's error surface.",
+          "packages/vf_router/test/navigation_contract_test.dart:159 verifies invalid imperative input leaves the mounted stack intact.",
+          "packages/vf_router/test/nested_navigation_test.dart:237 verifies a safe public startup surface when cold protected admission is denied."
+        ],
+        "proposed_action": "Use one unknown direct URL in the existing boundary check shared with prior #3367 and #2981. Assert the configured public surface and documented address behavior with zero unrelated bindings. Keep browser and physical Android ingress evidence separate when both are run.",
+        "verification": {
+          "status": "pass",
+          "lane": "Chrome via Playwright MCP against a Flutter path-URL development fixture",
+          "date": "2026-11-28",
+          "test": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/vf_route_history/lib/main.dart",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/playwright-path-fallback.json",
+          "scope": "Cold document requests received HTTP 200 and the Flutter app shell. The valid link mounted the account and item. The unknown path showed the public fallback at the same URL with only the runtime root scope and zero console errors. A fallback action opened the known item."
+        }
+      }
+    },
+    {
+      "number": 1434,
+      "title": "ValueBuilder's  initialValue is ignored after being disposed and regenerated",
+      "url": "https://github.com/jonataslaw/getx/issues/1434",
+      "source": "getx-open-issues/issues/001434-valuebuilder-s-initialvalue-is-ignored-after-being-disposed-and-regenerated/001434-valuebuilder-s-initialvalue-is-ignored-after-being-disposed-and-regenerated.json",
+      "exported_comments_reviewed": 1,
+      "github_comment_count": 1,
+      "issue_body_available": true,
+      "classification": "widget initialization and persistence support report",
+      "reported_behavior": "A drawer-local switch reportedly reset when reopened even though its initial value was read from storage.",
+      "comment_findings": "The owner explained that a retained element reads its initial value only at initialization. The supplied onUpdate only logs, so the export does not show the changed value being persisted or establish whether a fresh element was created.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1434#issuecomment-846473293"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-STATE-04"
+        ],
+        "evidence": [
+          "packages/vf_flutter/README.md:74 distinguishes borrowing a scope from creating a widget-owned child that closes on unmount.",
+          "packages/vf_state/README.md:73 documents route-owned initialization and final teardown independently of a child widget rebuild."
+        ],
+        "proposed_action": "Fold into the view-state lifetime recipe. Keep a setting in an explicitly retained owner when drawer closure should preserve it, persist it through an explicit storage write when it should survive process restart, and demonstrate fresh ownership only on real detach."
+      }
+    },
+    {
+      "number": 2579,
+      "title": "GetMiddleware redirect failed",
+      "url": "https://github.com/jonataslaw/getx/issues/2579",
+      "source": "getx-open-issues/issues/002579-getmiddleware-redirect-failed/002579-getmiddleware-redirect-failed.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "prerelease redirect hook report",
+      "reported_behavior": "A Web authentication redirect using GetMiddleware.redirect reportedly failed to navigate to the login destination.",
+      "comment_findings": "A user reported success using the asynchronous redirectDelegate hook. A later reply said destination construction still failed for their setup. The two reports do not establish a single version-independent behavior.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2579#issuecomment-1396633556",
+        "https://github.com/jonataslaw/getx/issues/2579#issuecomment-1396665126",
+        "https://github.com/jonataslaw/getx/issues/2579#issuecomment-2261013850"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/navigation_contract_test.dart:81 exercises denial and explicit redirection in the selected mounted router.",
+          "packages/vf_router/test/navigation_contract_test.dart:159 exercises bounded redirect loops and keeps the existing owner active on failure.",
+          "packages/vf_router/README.md:84 describes the single optional asynchronous admission contract."
+        ],
+        "proposed_action": "Merge with prior #1298 and #2909. Use the shared admission recipe for explicit allow, deny and redirect outcomes. Attach browser-specific assertions only to a concretely different login-address failure such as prior #2288."
+      }
+    },
+    {
+      "number": 1975,
+      "title": "Bug: Getx does not dispose controller put in the Widget \"home\" of GetMaterialApp",
+      "url": "https://github.com/jonataslaw/getx/issues/1975",
+      "source": "getx-open-issues/issues/001975-bug-getx-does-not-dispose-controller-put-in-the-widget-home-of-getmaterialapp/001975-bug-getx-does-not-dispose-controller-put-in-the-widget-home-of-getmaterialapp.json",
+      "exported_comments_reviewed": 1,
+      "github_comment_count": 1,
+      "issue_body_available": true,
+      "classification": "initial route controller lifetime report",
+      "reported_behavior": "A controller globally registered by the initial Home widget reportedly survived stack replacement. Returning to Home showed the incremented count from the earlier mount.",
+      "comment_findings": "The only reply linked upstream PR #1979. The export does not establish merger, release status or the fix's behavior.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1975#issuecomment-967271187"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-01",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_router/test/local_scope_acceptance_test.dart:10 checks initial Home and Detail retire once and a new, interactive Home receives a distinct scope after reset.",
+          "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:66 demonstrates fresh counter and controller state on a repeated route opening.",
+          "packages/vf_state/README.md:75 shows how to register an app's page controller with the route owner."
+        ],
+        "proposed_action": "Merge with pilot #1955 and the resetting behavior in #2844. Keep the initialization example explicit about the initial route owning its page state."
+      }
+    },
+    {
+      "number": 2836,
+      "title": "[Bug] Back method called in current page when a widget on the previous page wants to be updated",
+      "url": "https://github.com/jonataslaw/getx/issues/2836",
+      "source": "getx-open-issues/issues/002836-bug-back-method-called-in-current-page-when-a-widget-on-the-previous-page-wants/002836-bug-back-method-called-in-current-page-when-a-widget-on-the-previous-page-wants.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "covered-page update report with unspecified trigger",
+      "reported_behavior": "A server response used to update the lower page reportedly caused the upper page to close. The report does not identify the navigation call or middleware involved.",
+      "comment_findings": "One commenter suggested skipping updates when a route is hidden. The reporter wanted queued data to remain available when returning, and the thread provides no reproduction showing which callback performed navigation.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2836#issuecomment-1617479813",
+        "https://github.com/jonataslaw/getx/issues/2836#issuecomment-1619527587"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-STATE-06"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:38 gives the mounted route its own visibility listenable and scope.",
+          "packages/vf_router/README.md:85 distinguishes a covered owner from a removed owner.",
+          "packages/vf_state/test/reactive_ownership_test.dart:1336 checks deferred effects against owner admission at the delivery frame."
+        ],
+        "proposed_action": "Show that a covered route can retain its data while a visibility-sensitive navigation effect rechecks visibility. Use an exact entry handle for close. Add an integrated delayed-response test only if an app relies on the covered callback behavior."
+      }
+    },
+    {
+      "number": 2844,
+      "title": "Navigation to a existing page in initial state",
+      "url": "https://github.com/jonataslaw/getx/issues/2844",
+      "source": "getx-open-issues/issues/002844-navigation-to-a-existing-page-in-initial-state/002844-navigation-to-a-existing-page-in-initial-state.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "fresh stack entry report with timing workaround",
+      "reported_behavior": "The reporter wanted a drawer command to discard A, B and C and mount a fresh A. They reported that A's controller was missing unless they inserted a longer delay between commands.",
+      "comment_findings": "A commenter suggested an until-first pop, which the reporter said still did not recreate A. The thread contains no confirmed lifetime fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2844#issuecomment-1631312195",
+        "https://github.com/jonataslaw/getx/issues/2844#issuecomment-1631898856",
+        "https://github.com/jonataslaw/getx/issues/2844#issuecomment-2474247564"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-01",
+          "GX-NAV-05",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_router/test/local_scope_acceptance_test.dart:49 exercises stack reset, distinct new scope, exact retirement of old scopes, and an interactive replacement entry.",
+          "packages/vf_router/test/navigation_settlement_test.dart:251 checks that equivalent go keeps its entry while reset explicitly creates a fresh owner.",
+          "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:73 exercises fresh controller attachment during the previous owner's exit."
+        ],
+        "proposed_action": "Merge with pilot #1955 and batch 02 #1759. Use an explicit reset for the command, and retain combined-result or scope assertions only if the actual drawer implementation adds a distinct stack shape."
+      }
+    },
+    {
+      "number": 2879,
+      "title": "Different data on the same page",
+      "url": "https://github.com/jonataslaw/getx/issues/2879",
+      "source": "getx-open-issues/issues/002879-different-data-on-the-same-page/002879-different-data-on-the-same-page.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "route-local argument and controller isolation report",
+      "reported_behavior": "A background profile page reportedly read the newest global route arguments during a rebuild, selected another page's controller tag and failed to resolve its own profile controller.",
+      "comment_findings": "Other users reproduced the friction. One documented capturing the route-specific tag once in the page's initState because the GetX argument accessor changed with the active route.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2879#issuecomment-1694863830",
+        "https://github.com/jonataslaw/getx/issues/2879#issuecomment-1806955385",
+        "https://github.com/jonataslaw/getx/issues/2879#issuecomment-1807083880"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:42 provides a recipe for passing typed memory data into each mounted entry. The example shows two entries sharing a URI but keeping distinct labels.",
+          "packages/vf_router/test/nested_navigation_test.dart:591 checks the requested parent arguments and then resolves the earlier entry's own arguments after pop.",
+          "packages/vf_state/README.md:75 documents resolving the controller from the committed entry's own scope."
+        ],
+        "proposed_action": "Merge with prior #2935, #939 and #1831. Link the typed nested-route and owned-controller recipes. Keep this process-local argument case distinct from #2318, which verifies different addressable path IDs through browser history."
+      }
+    },
+    {
+      "number": 2925,
+      "title": "A prompt when exiting or going back",
+      "url": "https://github.com/jonataslaw/getx/issues/2925",
+      "source": "getx-open-issues/issues/002925-a-prompt-when-exiting-or-going-back/002925-a-prompt-when-exiting-or-going-back.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "generic Back or exit confirmation feature request",
+      "reported_behavior": "The reporter wanted a simpler way to ask for confirmation on route Back or application exit after finding raw BackButtonListener or WillPopScope wiring cumbersome.",
+      "comment_findings": "A reply linked a partial solution. The reporter said it helped some of the behavior and still requested a general API. The final comment repeats the request without additional evidence.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2925#issuecomment-1722954294",
+        "https://github.com/jonataslaw/getx/issues/2925#issuecomment-1724699736"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:88 gives a PopScope recipe for unsaved edits and separates route Back from browser document departure.",
+          "docs/testing/vf-1.0-outstanding-cases.md:43 describes the outstanding exact physical Back and gesture assertions."
+        ],
+        "proposed_action": "Merge with prior #1966 and #3140. Link the current draft-protection recipe, keep platform interaction in the existing qualification, and avoid adding a new controller-level confirmation mechanism for this report."
+      }
+    },
+    {
+      "number": 2573,
+      "title": "when Get.put() contains a tag, if GetBuilder not set the tag, crash whit 'Null check operator used on a null value'",
+      "url": "https://github.com/jonataslaw/getx/issues/2573",
+      "source": "getx-open-issues/issues/002573-when-get-put-contains-a-tag-if-getbuilder-not-set-the-tag-crash-whit-null-check/002573-when-get-put-contains-a-tag-if-getbuilder-not-set-the-tag-crash-whit-null-check.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "issue_body_available": true,
+      "classification": "qualified registration diagnostic report",
+      "reported_behavior": "A controller is registered with a tag, then a widget looks it up without the same tag and reports a generic null-check error.",
+      "comment_findings": "Four users report the same symptom. Their comments add recurrence without locating the failing path or confirming a fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2573#issuecomment-1280735543",
+        "https://github.com/jonataslaw/getx/issues/2573#issuecomment-1376973979"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_core",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_core/lib/src/vf_scope.dart:640 throws the typed registration_missing failure with requester scope metadata for a key lookup that cannot resolve.",
+          "packages/vf_core/test/scope_resolution_test.dart:43 exercises exact qualified resolution and nearest visible overrides.",
+          "packages/vf_state/README.md:75 shows passing the typed controller key to VfWatch.owned."
+        ],
+        "proposed_action": "Combine with #1458 and #1908 in one typed-key example. Demonstrate declaring and looking up the same key and point to registration_missing for absent providers."
+      }
+    },
+    {
+      "number": 3008,
+      "title": "The GetxController is not automatically deleted if it is the first child of GetMaterialApp",
+      "url": "https://github.com/jonataslaw/getx/issues/3008",
+      "source": "getx-open-issues/issues/003008-the-getxcontroller-is-not-automatically-deleted-if-it-is-the-first-child-of-getm/003008-the-getxcontroller-is-not-automatically-deleted-if-it-is-the-first-child-of-getm.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "route removal with ambiguous registration lifetime",
+      "reported_behavior": "A controller is registered from a GetMaterialApp home widget build. The author reports the controller stays available after replacing Home.",
+      "comment_findings": "One participant advised a route binding. On the three-screen example the participant observed disposal logs and still resolved the controller afterward. The discussion leaves the registration lifetime unclear.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3008#issuecomment-1880047432",
+        "https://github.com/jonataslaw/getx/issues/3008#issuecomment-1880049058",
+        "https://github.com/jonataslaw/getx/issues/3008#issuecomment-1880055618"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter",
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-01",
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_state/README.md:73 documents controller construction from an explicit route-owned registration.",
+          "packages/vf_router/test/local_scope_acceptance_test.dart:10 resets from Detail to a fresh Home and checks both replaced scopes dispose once.",
+          "packages/vf_flutter/README.md:72 documents explicit child ownership under widget unmount."
+        ],
+        "proposed_action": "Combine with #1812 in one ownership recipe. Demonstrate a disposable initial Home controller registered to the mounted route, and show app-wide state declared under the bootstrap owner when it must survive route reset."
+      }
+    },
+    {
+      "number": 3078,
+      "title": "  RouterReportManager  base on _current  to delete Controller is Not a good idae",
+      "url": "https://github.com/jonataslaw/getx/issues/3078",
+      "source": "getx-open-issues/issues/003078-routerreportmanager-base-on--current-to-delete-controller-is-not-a-good-idae/003078-routerreportmanager-base-on--current-to-delete-controller-is-not-a-good-idae.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "late page-controller acquisition while a sheet covers the page",
+      "reported_behavior": "A delayed conditional child mounts under the visible page after a bottom sheet becomes current. Dismissing the sheet reportedly closes the background child controller.",
+      "comment_findings": "The maintainer asked for a reproducer. The author supplied a delayed conditional child example and described disposal following sheet dismissal. The thread supplies a proposed route-by-context association and no observed fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3078#issuecomment-2061387047",
+        "https://github.com/jonataslaw/getx/issues/3078#issuecomment-2061604487",
+        "https://github.com/jonataslaw/getx/issues/3078#issuecomment-2073892218"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-UI-02"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:302 proves a late parent-owned acquisition survives removal of a covering child route.",
+          "packages/v_cli_flutter/test/retained_sheet_navigation_test.dart:135 isolates sheet, page and dialog ownership on reopening above a retained sheet.",
+          "packages/vf_flutter/README.md:72 documents getting an explicit scope from context."
+        ],
+        "proposed_action": "Consolidate with pilot #2563 and Batch 03 #1512 and #2404. If covering the remaining sheet-first late-mount variant, open the sheet, admit a conditional child from a held background-page acquisition, then verify sheet dismissal leaves it usable and page removal disposes it once."
+      }
+    },
+    {
+      "number": 3093,
+      "title": "Returns to an existing page and cannot refresh the controller",
+      "url": "https://github.com/jonataslaw/getx/issues/3093",
+      "source": "getx-open-issues/issues/003093-returns-to-an-existing-page-and-cannot-refresh-the-controller/003093-returns-to-an-existing-page-and-cannot-refresh-the-controller.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "same-name reset while retaining a lower stack anchor",
+      "reported_behavior": "The author wants to remove a chat flow above a lower page and revisit chat with a fresh controller. The same-name Get.offNamedUntil operation reportedly creates and then destroys the intended controller.",
+      "comment_findings": "A participant suggested registration in build, and the author clarified the generated binding already uses lazy registration. Later replies suggest a different navigation call and provide no verified solution to the requested stack reset.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3093#issuecomment-2135349399",
+        "https://github.com/jonataslaw/getx/issues/3093#issuecomment-2135466145"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-01",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:82 defines fresh reset, replacement and push operations.",
+          "packages/vf_router/test/local_scope_acceptance_test.dart:49 asserts fresh same-name Home identity after reset and exact disposal.",
+          "packages/vf_router/test/nested_navigation_test.dart:688 asserts retaining the owner below a replaced top entry."
+        ],
+        "proposed_action": "Group with Batch 02 #1759 and Batch 03 #2270. For a supported flow that retains an ancestor while reopening a destination, assert the ancestor remains interactive, the replacement owns fresh data, and all removed entries and resources settle once."
+      }
+    },
+    {
+      "number": 1458,
+      "title": "[QUESTTION] Getx controller with tag",
+      "url": "https://github.com/jonataslaw/getx/issues/1458",
+      "source": "getx-open-issues/issues/001458-questtion-getx-controller-with-tag/001458-questtion-getx-controller-with-tag.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "hot reload and sibling controller targeting support",
+      "reported_behavior": "Two same-type widgets use a purported tag for independent slider state, and both pick up the latest state during hot reload.",
+      "comment_findings": "The maintainer questioned whether the observed rebuild is normal hot reload behavior. The author reports it also occurs in a PageView setup without automatic keep-alive. No normal runtime reproduction isolates controller leakage.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1458#issuecomment-846496983",
+        "https://github.com/jonataslaw/getx/issues/1458#issuecomment-846497167"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_core",
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_core/README.md:42 defines exact type and qualifier lookup.",
+          "packages/vf_router/test/local_scope_acceptance_test.dart:70 checks independent siblings through one owner removal.",
+          "packages/vf_flutter/README.md:79 defines child ownership and when changing the widget key recreates its declarations."
+        ],
+        "proposed_action": "Group with #1908 and Batch 02 #970 and #1159. Explain provider keys and widget identity in a two-sibling example using ordinary interaction and selective observation during normal runtime."
+      }
+    },
+    {
+      "number": 1655,
+      "title": "At present, GetBuilder is used in the BottomNavigationBar to switch from Home to other pages and then to Home, resulting in the error report of the Home page cannot be displayed  ",
+      "url": "https://github.com/jonataslaw/getx/issues/1655",
+      "source": "getx-open-issues/issues/001655-at-present-getbuilder-is-used-in-the-bottomnavigationbar-to-switch-from-home-to/001655-at-present-getbuilder-is-used-in-the-bottomnavigationbar-to-switch-from-home-to.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "local PageView lifetime mixed with route-scoped injection",
+      "reported_behavior": "The author reports losing the Home controller when switching a locally managed bottom bar and PageView back to Home.",
+      "comment_findings": "A contributor proposed consuming the controller from GetBuilder when the pages are selected without navigation, and avoiding route binding for that setup. The author requested more detail and supplied no result from trying it.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1655#issuecomment-885642530",
+        "https://github.com/jonataslaw/getx/issues/1655#issuecomment-901581585"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:795 verifies retained route branches keep exact owner identities and scopes when selection changes.",
+          "packages/vf_flutter/README.md:79 explains that a widget-owned child scope closes on unmount."
+        ],
+        "proposed_action": "Combine with Batch 02 #1135 and Batch 03 #1341. Explain retaining a navigator tab owner and declaring an app-selected PageView control with an intentional owner above or within the removed child."
+      }
+    },
+    {
+      "number": 1812,
+      "title": "permanent controllers are being reinitialized",
+      "url": "https://github.com/jonataslaw/getx/issues/1812",
+      "source": "getx-open-issues/issues/001812-permanent-controllers-are-being-reinitialized/001812-permanent-controllers-are-being-reinitialized.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "version-specific permanent registration reinitialization report",
+      "reported_behavior": "A controller registered as permanent reportedly initializes again when switching Home and Account with repeated route replacements.",
+      "comment_findings": "One participant traced recurrence to 4.3.5 compared with 4.3.4. Another reported working behavior on 4.6.1. Neither established the cause.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1812#issuecomment-907471318",
+        "https://github.com/jonataslaw/getx/issues/1812#issuecomment-1003489805"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_core",
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01",
+          "GX-NAV-01"
+        ],
+        "evidence": [
+          "packages/vf_core/README.md:44 distinguishes the root registration owner from narrower scopes.",
+          "packages/vf_router/README.md:82 states that a route reset opens a fresh route entry.",
+          "packages/vf_router/test/local_scope_acceptance_test.dart:49 verifies disposal of replaced scopes and a new Home scope."
+        ],
+        "proposed_action": "Fold into #3008. Explain when an app-wide controller belongs to a single runtime root registration, and when each route opening should initialize its own controller."
+      }
+    },
+    {
+      "number": 1908,
+      "title": "GetBuilder 、Controller tag update not change",
+      "url": "https://github.com/jonataslaw/getx/issues/1908",
+      "source": "getx-open-issues/issues/001908-getbuilder-controller-tag-update-not-change/001908-getbuilder-controller-tag-update-not-change.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "tagged controller rebuild and widget identity report",
+      "reported_behavior": "The example gives two same-type controllers to sibling builders, one registered with a tag. The tagged sibling reportedly fails to repaint after incrementing its value.",
+      "comment_findings": "One comment repeats the relevant setup. Another recommends a ValueKey constructed from the tag. The export contains no confirmed outcome of applying that workaround.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1908#issuecomment-939218276",
+        "https://github.com/jonataslaw/getx/issues/1908#issuecomment-1122156250"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_core",
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01",
+          "GX-STATE-01"
+        ],
+        "evidence": [
+          "packages/vf_router/test/local_scope_acceptance_test.dart:70 exercises distinct keyed siblings using the same provider key under separate child owners.",
+          "packages/vf_state/README.md:69 documents the tracked widget read boundary.",
+          "packages/vf_core/README.md:42 describes exact qualifiers and lookup."
+        ],
+        "proposed_action": "Merge with #1458 and Batch 02 #1159. Show two widgets each reading the signal of the instance they actually resolved, and reserve stable widget keys for state that belongs to keyed child instances."
+      }
+    },
+    {
+      "number": 2170,
+      "title": "Checking Firestore connection state with Getx()",
+      "url": "https://github.com/jonataslaw/getx/issues/2170",
+      "source": "getx-open-issues/issues/002170-checking-firestore-connection-state-with-getx/002170-checking-firestore-connection-state-with-getx.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "stream loading and empty-state guidance request",
+      "reported_behavior": "A developer wants a Firestore-backed list to distinguish loading, errors, empty results and data when reading a subscription.",
+      "comment_findings": "A commenter suggested StateMixin. The author clarified the unmet need was identifying the states from the stream itself because they already knew how to store state flags.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2170#issuecomment-1030611367",
+        "https://github.com/jonataslaw/getx/issues/2170#issuecomment-1030616050"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-STATE-02"
+        ],
+        "evidence": [
+          "packages/vf_state/README.md:122 explains owned loading and error builders for initial work.",
+          "packages/vf_state/README.md:133 documents the owner-managed subscription and stream replacement.",
+          "packages/vf_state/test/reactive_ownership_test.dart:272 asserts data, error and done behavior across source replacement and owner closure."
+        ],
+        "proposed_action": "Extend the existing async list guidance with an owned stream example that distinguishes waiting for the first event, an emitted empty collection, populated data and stream error. Keep those states independent of a particular provider."
+      }
+    },
+    {
+      "number": 2771,
+      "title": "Controller Initialise more than once in Memory",
+      "url": "https://github.com/jonataslaw/getx/issues/2771",
+      "source": "getx-open-issues/issues/002771-controller-initialise-more-than-once-in-memory/002771-controller-initialise-more-than-once-in-memory.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "route rebuild creates a new dependency registration tag",
+      "reported_behavior": "The application mixes GoRouter and GetX and allocates fresh keys and controller tags in pageBuilder. Opening a covering page and returning reportedly initializes the older page controller repeatedly.",
+      "comment_findings": "The author reported avoiding freshly generated tags and using a stable value derived from route data. The follow-up described a workaround for that app, without identifying a GetX release defect.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2771#issuecomment-1510651155"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-06",
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_state/README.md:75 binds controller construction to the runtime-created route scope.",
+          "packages/vf_router/test/route_lifecycle_test.dart:44 shows distinct scopes for two openings and keeps the lower route alive on cover.",
+          "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:73 confirms exactly one old disposal and an independent interactive successor during a rapid reopen."
+        ],
+        "proposed_action": "Group with Batch 03 #939 and #1831. Link explicit route-owned registration and explain that a page widget can rebuild while continuing to borrow the same owner."
+      }
+    },
+    {
+      "number": 2821,
+      "title": "Issue in getx state ",
+      "url": "https://github.com/jonataslaw/getx/issues/2821",
+      "source": "getx-open-issues/issues/002821-issue-in-getx-state/002821-issue-in-getx-state.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "wrong data after returning to an older instance of the same page",
+      "reported_behavior": "The author opens one proposal, follows a person profile into a second proposal, then returns to the older proposal and sees data from the second one.",
+      "comment_findings": "The maintainer requested the injection setup. Another user reports general success with GetX state. The thread provides no injection details or reproducible VF-equivalent root cause.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2821#issuecomment-1583000372",
+        "https://github.com/jonataslaw/getx/issues/2821#issuecomment-1677059720"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:567 opens the same path with distinct argument values and observes the lower argument once the upper owner is removed.",
+          "packages/vf_router/README.md:42 gives a same-address typed example with different independent labels."
+        ],
+        "proposed_action": "Group with Batch 04 #2318 for parameter history and Batch 03 #1831 for route stacking. Reuse the in-app Back witness for older owner data and the browser witness for addressable items."
+      }
+    },
+    {
+      "number": 2545,
+      "title": "Missing the routerConfig field of underlying MaterialApp",
+      "url": "https://github.com/jonataslaw/getx/issues/2545",
+      "source": "getx-open-issues/issues/002545-missing-the-routerconfig-field-of-underlying-materialapp/002545-missing-the-routerconfig-field-of-underlying-materialapp.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "routerConfig composition API request",
+      "reported_behavior": "The author requested that GetMaterialApp expose the Flutter MaterialApp routerConfig field for GoRouter integration.",
+      "comment_findings": "Two users reported the same integration friction. Remaining comments are mentions and do not supply a change or a confirmed resolution.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2545#issuecomment-1275934025",
+        "https://github.com/jonataslaw/getx/issues/2545#issuecomment-1364458487"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_flutter",
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:7 documents passing the adapter routerConfig to MaterialApp.router.",
+          "packages/vf_router/test/official_declaration_test.dart:100 verifies the selected router mount exposes the same adapter config and that it runs route transitions."
+        ],
+        "proposed_action": "Link the normal VF Flutter mount recipe and the explicit adapter boundary."
+      }
+    },
+    {
+      "number": 3280,
+      "title": "Open multiple pages at the same time, the controller is confused.",
+      "url": "https://github.com/jonataslaw/getx/issues/3280",
+      "source": "getx-open-issues/issues/003280-open-multiple-pages-at-the-same-time-the-controller-is-confused/003280-open-multiple-pages-at-the-same-time-the-controller-is-confused.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "rapid multi-page navigation with shared teardown report",
+      "reported_behavior": "The author says four quickly opened pages all attach their controllers to the top route so closing that route also destroys the lower controllers.",
+      "comment_findings": "One participant describes disposal on widget removal and suggests permanent registrations. A second comment supplies no reproduction or technical evidence.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3280#issuecomment-2628861925"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-05",
+          "GX-NAV-06",
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_router/test/route_lifecycle_test.dart:44 verifies independent same-address scopes and cleanup of the upper instance while the lower owner stays open.",
+          "packages/vf_router/README.md:82 documents stack operations and settlement for superseded requests."
+        ],
+        "proposed_action": "Merge with Batch 05 #1581 and earlier #2163 where a consumer relies on overlapping navigation. Assert the exact set of admitted entries or settled superseded intents, prove each committed page owns its controller, and keep lower owners usable after the top closes.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/vf_router/test/nested_navigation_test.dart:1246",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-08.pPBjPW/vf_router.final.log",
+          "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+          "scope": "Two pushes with the same route and URI used the same registration key in separate scopes. Replacing the upper entry at that URI completed its exact outcome once as replaced. The replacement and lower page each resolved its own value on tap. The lower entry retained its identity and returned its own result once, with each scoped resource disposed once."
+        }
+      }
+    },
+    {
+      "number": 2638,
+      "title": "GetRouterOutlet replacing its ancorRoute even with participatesInRootNavigator: true",
+      "url": "https://github.com/jonataslaw/getx/issues/2638",
+      "source": "getx-open-issues/issues/002638-getrouteroutlet-replacing-its-ancorroute-even-with-participatesinrootnavigator-t/002638-getrouteroutlet-replacing-its-ancorroute-even-with-participatesinrootnavigator-t.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "nested outlet root-anchor replacement report",
+      "reported_behavior": "With two nested GetRouterOutlets the deeper navigation reportedly displaces the outer Home page including its app bar, despite selecting root participation options.",
+      "comment_findings": "The maintainer acknowledged the report and intended to investigate. A later participant uses an anchor filter based on participation metadata as a workaround for release-candidate-5.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2638#issuecomment-1340348244",
+        "https://github.com/jonataslaw/getx/issues/2638#issuecomment-1762743239",
+        "https://github.com/jonataslaw/getx/issues/2638#issuecomment-2078827932"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/test/recipe_route_presentation_test.dart:208 asserts that a nested child binds to the exact parent entry and owner.",
+          "packages/vf_router/test/nested_navigation_test.dart:881 checks that switching branches reveals the original detail and root dialog cover keeps its ownership."
+        ],
+        "proposed_action": "Consolidate with Batch 03 #3111. If a supported shell uses nested and root placement from the same detail, assert the anchor and its UI remain alive, the root push opens one owner, and closing the pushed page reveals the exact original lower detail.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/vf_router/test/nested_navigation_test.dart:920",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/vf_router.final.log",
+          "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+          "scope": "A native GoRouter push from tab detail reached the root navigator. Its exact handle returned one result and one removal event. The original detail ID, detail scope and both tab owners survived, with the inactive tab hidden."
+        }
+      }
+    },
+    {
+      "number": 3161,
+      "title": "Beware, on Flutter 3.24, the `onPopPage` is deprecated. ",
+      "url": "https://github.com/jonataslaw/getx/issues/3161",
+      "source": "getx-open-issues/issues/003161-beware-on-flutter-3-24-the-onpoppage-is-deprecated/003161-beware-on-flutter-3-24-the-onpoppage-is-deprecated.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "SDK migration notice for Navigator page removal callback",
+      "reported_behavior": "The reporter notes Flutter 3.24 deprecates the page-pop callback used by GetX in favor of the newer removal callback.",
+      "comment_findings": "The maintainer reported work in progress and said nested routes would be more affected. The comments mention a release candidate and ask about stable release, without independently verifying a release fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3161#issuecomment-2283221480",
+        "https://github.com/jonataslaw/getx/issues/3161#issuecomment-2284316113",
+        "https://github.com/jonataslaw/getx/issues/3161#issuecomment-2285102851"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-SDK-01",
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/test/route_lifecycle_test.dart:75 checks typed native pop settlement, retention through outgoing animation and exact teardown.",
+          "docs/testing/vf-1.0-outstanding-cases.md:28 retains independent newer-stable SDK qualification.",
+          "packages/vf_router/README.md:120 summarizes the tested host navigation paths and separate physical qualification."
+        ],
+        "proposed_action": "Associate with SDK compatibility and the existing native-pop behavior tests. Keep qualification for a newer SDK or physical device in its current check."
+      }
+    },
+    {
+      "number": 2742,
+      "title": "Multiple widgets used the same GlobalKey error for Web Nav2",
+      "url": "https://github.com/jonataslaw/getx/issues/2742",
+      "source": "getx-open-issues/issues/002742-multiple-widgets-used-the-same-globalkey-error-for-web-nav2/002742-multiple-widgets-used-the-same-globalkey-error-for-web-nav2.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "issue_body_available": true,
+      "classification": "historical web nested navigator bug report",
+      "reported_behavior": "Running the GetX Nav2 example in Chrome on Flutter 3.7.5 reportedly mounted two widgets with the same Navigator GlobalKey.",
+      "comment_findings": "A participant reproduced it on GetX 5 RC4. Another suggested it duplicated #2725. The thread supplies no linked confirmed fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2742#issuecomment-1493014664",
+        "https://github.com/jonataslaw/getx/issues/2742#issuecomment-1544176265",
+        "https://github.com/jonataslaw/getx/issues/2742#issuecomment-1647317578"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:540 allocates a separate navigator key by shell and branch and rejects duplicate declared identities.",
+          "packages/vf_router/test/nested_navigation_test.dart:795 verifies distinct branch navigator IDs, visibility, and retained ownership through switches.",
+          "docs/testing/vf-1.0-outstanding-cases.md:12 records a Chrome nested URL and history witness with a different assertion."
+        ],
+        "proposed_action": "Use the existing retained-tab fixture for a Chrome debug smoke where both branches have mounted and a detail remains in one. Switch between branches and check the visible detail and the absence of a duplicate-key assertion. Keep this within nested navigation qualification."
+      }
+    },
+    {
+      "number": 2911,
+      "title": "Get.to not working when awaiting aType response from Get.",
+      "url": "https://github.com/jonataslaw/getx/issues/2911",
+      "source": "getx-open-issues/issues/002911-get-to-not-working-when-awaiting-atype-response-from-get/002911-get-to-not-working-when-awaiting-atype-response-from-get.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "issue_body_available": true,
+      "classification": "typed navigation result bug report with maintainer fix statement",
+      "reported_behavior": "A GetX 5 RC5 route opened when its result was inferred dynamically. Awaiting a nullable bool or supplying the bool generic reportedly failed.",
+      "comment_findings": "The reporter clarified that the explicit bool generic also failed. The project owner said a fix was available to send, without naming a shipped version in the thread.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2911#issuecomment-1714805018",
+        "https://github.com/jonataslaw/getx/issues/2911#issuecomment-1714852988"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_contracts"
+        ],
+        "tracker_ids": [
+          "GX-NAV-05"
+        ],
+        "evidence": [
+          "packages/vf_router/test/typed_destination_test.dart:297 asserts a checked typed result, nullable resultless departures, exact settlement and an invalid-result failure.",
+          "packages/v_cli_flutter/test/retained_sheet_navigation_test.dart:14 covers independently settled typed page and modal results across repeated openings."
+        ],
+        "proposed_action": "Attach this to existing typed result evidence and the typed-return guidance grouped with #2859. A committed result and an ordinary resultless close already have distinct VF assertions."
+      }
+    },
+    {
+      "number": 1165,
+      "title": "Web application crashes when using url_strategy",
+      "url": "https://github.com/jonataslaw/getx/issues/1165",
+      "source": "getx-open-issues/issues/001165-web-application-crashes-when-using-url-strategy/001165-web-application-crashes-when-using-url-strategy.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "historical browser unknown-path fallback bug report",
+      "reported_behavior": "After enabling path URLs, cold-opening an undeclared path reportedly caused a duplicate-key assertion. Valid declared paths worked.",
+      "comment_findings": "The reporter confirmed changing base href left the unknown-path symptom. Users suggested a configured unknown-route page. A contributor reported that merged #1171 worked for them on the repository version.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1165#issuecomment-793973190",
+        "https://github.com/jonataslaw/getx/issues/1165#issuecomment-793989878",
+        "https://github.com/jonataslaw/getx/issues/1165#issuecomment-794003089",
+        "https://github.com/jonataslaw/getx/issues/1165#issuecomment-794152790",
+        "https://github.com/jonataslaw/getx/issues/1165#issuecomment-794333744"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:112 wires the selected fallback widget to the native router error builder.",
+          "packages/vf_router/test/navigation_contract_test.dart:159 verifies invalid named calls and redirect loops preserve the existing stack in widgets.",
+          "docs/testing/vf-1.0-outstanding-cases.md:12 records successful browser cold links and history, with unknown initial URLs outside that listed witness."
+        ],
+        "proposed_action": "On a path-based Web host with SPA rewrites enabled, directly open an unknown app URL. Check that the configured fallback appears without a Navigator key assertion and a subsequent valid launch displays the declared page. Keep the server's HTML/asset rewrite behavior separate from the app fallback outcome.",
+        "verification": {
+          "status": "pass",
+          "lane": "Chrome via Playwright MCP against a Flutter path-URL development fixture",
+          "date": "2026-11-28",
+          "test": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/vf_route_history/lib/main.dart",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-06.5J3vix/playwright-path-fallback.json",
+          "scope": "Cold document requests received HTTP 200 and the Flutter app shell. The valid link mounted the account and item. The unknown path showed the public fallback at the same URL with only the runtime root scope and zero console errors. A fallback action opened the known item."
+        }
+      }
+    },
+    {
+      "number": 1949,
+      "title": "Support iOS 13 Modal Presentation Style",
+      "url": "https://github.com/jonataslaw/getx/issues/1949",
+      "source": "getx-open-issues/issues/001949-support-ios-13-modal-presentation-style/001949-support-ios-13-modal-presentation-style.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "native presentation feature request",
+      "reported_behavior": "The requester wanted the iOS 13 stacked modal transition with GetX routes and reported friction with a third-party Cupertino sheet route.",
+      "comment_findings": "A second user wanted the capability. A contributor suggested a Cupertino scaffold wrapper and helper. The thread ends with a request for a working example.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1949#issuecomment-956324432",
+        "https://github.com/jonataslaw/getx/issues/1949#issuecomment-1001920096",
+        "https://github.com/jonataslaw/getx/issues/1949#issuecomment-1120980673"
+      ],
+      "vf": {
+        "disposition": "later scope decision",
+        "owners": [
+          "vf_flutter",
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-UI-01",
+          "GX-UI-02"
+        ],
+        "evidence": [
+          "packages/vf_flutter/lib/src/owned_bottom_sheet_route.dart:3 shows the existing built-in owned sheet is a Material bottom sheet.",
+          "packages/vf_flutter/README.md:114 documents explicit injection of a presentation target.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:742 verifies that replacement presentation targets receive the exact owner."
+        ],
+        "proposed_action": "Group #1949 with #2337 and #3360. A Cupertino-styled owned sheet is a separate presentation capability decision. If a consumer needs it, define typed result and owner cleanup expectations before deciding on a replacement target."
+      }
+    },
+    {
+      "number": 2122,
+      "title": "Not getting argument in dialog",
+      "url": "https://github.com/jonataslaw/getx/issues/2122",
+      "source": "getx-open-issues/issues/002122-not-getting-argument-in-dialog/002122-not-getting-argument-in-dialog.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "reported dialog argument leak with community workarounds",
+      "reported_behavior": "Reading global arguments from a dialog reportedly returned its calling page's fields instead of the dialog input.",
+      "comment_findings": "A second user saw the same behavior and passed values directly to the widget constructor. The author reported reading from onReady as a workaround, and a later commenter reported using the standard Flutter dialog.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2122#issuecomment-1032218563",
+        "https://github.com/jonataslaw/getx/issues/2122#issuecomment-1032219406",
+        "https://github.com/jonataslaw/getx/issues/2122#issuecomment-1467546525"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-UI-01"
+        ],
+        "evidence": [
+          "packages/vf_flutter/lib/src/scoped_presentation.dart:70 exposes a scoped dialog whose builder can capture caller input.",
+          "packages/vf_flutter/README.md:114 documents selecting an explicit target and owner.",
+          "packages/v_cli_flutter/test/retained_sheet_navigation_test.dart:14 demonstrates result isolation among a sheet, page, and dialog."
+        ],
+        "proposed_action": "Extend the existing owned-presentation example with a typed dialog input passed through the widget constructor and a typed handle result. Fold this into the prior typed-input guidance from #2914 and #3037 while keeping dialog input in its builder."
+      }
+    },
+    {
+      "number": 2143,
+      "title": "Flutter getx: Loop happen  in login midelware   ",
+      "url": "https://github.com/jonataslaw/getx/issues/2143",
+      "source": "getx-open-issues/issues/002143-flutter-getx-loop-happen-in-login-midelware/002143-flutter-getx-loop-happen-in-login-midelware.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "support report about login guard redirect loops",
+      "reported_behavior": "The app navigated toward a guarded dashboard whose middleware redirected one branch to the dashboard itself. This reportedly looped when the dashboard button was tapped.",
+      "comment_findings": "A contributor recommended allowing entry when the intended destination is already selected. Another participant reported the same symptom even with null and later posted a delegate-based implementation they said resolved their configuration.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2143#issuecomment-1031313024",
+        "https://github.com/jonataslaw/getx/issues/2143#issuecomment-1087289131",
+        "https://github.com/jonataslaw/getx/issues/2143#issuecomment-1087304601"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/navigation_contract_test.dart:159 asserts mutually redirecting guards yield guard_redirect_loop and leave the prior stack intact.",
+          "packages/vf_router/test/nested_navigation_test.dart:237 asserts that a denied cold private route never invokes its bindings."
+        ],
+        "proposed_action": "Link to existing guard evidence. If adding guidance, show explicit allow on the intended route and a redirect to a genuinely different login destination. The report joins redirect cases already collected in #2288 and #2713."
+      }
+    },
+    {
+      "number": 2161,
+      "title": "Flutter Getx Get.To(Directionality) do nothing in some cases",
+      "url": "https://github.com/jonataslaw/getx/issues/2161",
+      "source": "getx-open-issues/issues/002161-flutter-getx-get-to-directionality-do-nothing-in-some-cases/002161-flutter-getx-get-to-directionality-do-nothing-in-some-cases.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "configuration-sensitive navigation report with a local workaround",
+      "reported_behavior": "Two apparently similar GetX taps pushed a Directionality-wrapped page. One created a controller without visibly navigating and worked when the RTL wrapper moved inside the page.",
+      "comment_findings": "One respondent said the supplied snippets worked when copied. The reporter confirmed their workaround. The export does not isolate the differing route conditions.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2161#issuecomment-1027572550",
+        "https://github.com/jonataslaw/getx/issues/2161#issuecomment-1027593050",
+        "https://github.com/jonataslaw/getx/issues/2161#issuecomment-1027838795"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router",
+          "vf_i18n"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:1169 builds the caller's widget under the exact prepared route instance and associates its Page with the entry's key.",
+          "packages/vf_i18n/test/keyed_localization_test.dart:165 checks displayed localized copy and RTL in the active Flutter tree."
+        ],
+        "proposed_action": "Reinforce the documented split between explicit route declarations and localization-provided direction, grouped with the locale direction reports #1099 and #2435. Keep the specific no-op attributed to the incomplete upstream report."
+      }
+    },
+    {
+      "number": 2196,
+      "title": "Get.defaultDialog throws exceptions if used with snackbar",
+      "url": "https://github.com/jonataslaw/getx/issues/2196",
+      "source": "getx-open-issues/issues/002196-get-defaultdialog-throws-exceptions-if-used-with-snackbar/002196-get-defaultdialog-throws-exceptions-if-used-with-snackbar.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "reported snackbar queue race with a dialog transition",
+      "reported_behavior": "Rapidly confirming a dialog and opening it again while a snackbar was still transitioning reportedly left a snackbar stuck with a late controller initialization error in the global close-all path.",
+      "comment_findings": "A commenter reproduced the intended flow using close-current instead of close-all and suspected an async issue. The reporter emphasized rapid repetition and used serial snackbar completion as a workaround.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2196#issuecomment-1047462618",
+        "https://github.com/jonataslaw/getx/issues/2196#issuecomment-1047469441",
+        "https://github.com/jonataslaw/getx/issues/2196#issuecomment-1047482565"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-UI-02"
+        ],
+        "evidence": [
+          "packages/vf_flutter/test/owned_presentation_test.dart:402 verifies a snackbar action can settle while an unrelated modal remains live.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:547 verifies separately owned queued and active snackbar entries.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:915 verifies the expired predecessor handle leaves its successor interactive."
+        ],
+        "proposed_action": "If the application combines confirmation dialogs with immediate retry feedback, extend the existing #3343 and #2831 family with one overlap test. While the first notification is attaching or exiting, dismiss its exact handle and open a second confirmation. Verify both dialog and notification settle once and the successor stays interactive. The upstream global close-all surface needs no separate VF API."
+      }
+    },
+    {
+      "number": 2337,
+      "title": "Can't use Get.bottomSheet inside GetCupertinoApp",
+      "url": "https://github.com/jonataslaw/getx/issues/2337",
+      "source": "getx-open-issues/issues/002337-can-t-use-get-bottomsheet-inside-getcupertinoapp/002337-can-t-use-get-bottomsheet-inside-getcupertinoapp.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "Material localization prerequisite reported from a Cupertino app",
+      "reported_behavior": "A Material-backed Get.bottomSheet showed a missing MaterialLocalizations error beneath GetCupertinoApp. The reporter said the same sheet worked beneath GetMaterialApp.",
+      "comment_findings": "Later participants asked about a fix and reported the same symptom. No maintainer fix or working Cupertino configuration appears in the export.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2337#issuecomment-1566412654",
+        "https://github.com/jonataslaw/getx/issues/2337#issuecomment-1588975087",
+        "https://github.com/jonataslaw/getx/issues/2337#issuecomment-2177648252"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-UI-01"
+        ],
+        "evidence": [
+          "packages/vf_flutter/lib/src/presentation_host.dart:193 uses MaterialLocalizations to label an owned sheet.",
+          "packages/vf_flutter/lib/src/presentation_host.dart:233 checks for MaterialLocalizations before creating the modal.",
+          "packages/vf_flutter/README.md:114 describes choosing and mounting a presentation host."
+        ],
+        "proposed_action": "Document that the built-in Material presentation host requires Material localizations. Join the optional native Cupertino presentation question with #1949 and #3360. Keep widget-level verification for a typed unavailable-host failure scoped to the prerequisites the official target advertises."
+      }
+    },
+    {
+      "number": 2357,
+      "title": "Getting Warning after Flutter 3 Upgrade get Version   get: ^4.6.3",
+      "url": "https://github.com/jonataslaw/getx/issues/2357",
+      "source": "getx-open-issues/issues/002357-getting-warning-after-flutter-3-upgrade-get-version-get-4-6-3/002357-getting-warning-after-flutter-3-upgrade-get-version-get-4-6-3.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "historical SDK upgrade compatibility warning",
+      "reported_behavior": "Flutter 3 emitted warnings for null assertions on SchedulerBinding.instance in the affected GetX selection paths after a reported upgrade to 4.6.3.",
+      "comment_findings": "One user confirmed the warning, a contributor linked a temporary fork while PR #2360 was pending, and another advised pinning a different version. The comments do not establish the final release contents.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2357#issuecomment-1126685140",
+        "https://github.com/jonataslaw/getx/issues/2357#issuecomment-1126713098",
+        "https://github.com/jonataslaw/getx/issues/2357#issuecomment-1126893343"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_flutter",
+          "vf_cli"
+        ],
+        "tracker_ids": [
+          "GX-SDK-01"
+        ],
+        "evidence": [
+          "docs/designs/vf_ecosystem/vf-1.0-verification-matrix.md:62 assigns SDK and isolated-consumer qualification to an existing lane.",
+          "docs/testing/vf-1.0-outstanding-cases.md:28 records the newer-stable lane as still needing qualification."
+        ],
+        "proposed_action": "Add these warnings as motivation to the current SDK compatibility lane and preserve the distinction between pinned evidence and open newer-SDK qualification. The historical warning introduces no distinct VF behavior scenario."
+      }
+    },
+    {
+      "number": 2871,
+      "title": " IOS WEB  Swipe right to Unsmooth",
+      "url": "https://github.com/jonataslaw/getx/issues/2871",
+      "source": "getx-open-issues/issues/002871-ios-web-swipe-right-to-unsmooth/002871-ios-web-swipe-right-to-unsmooth.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "underspecified iOS Web browser gesture report",
+      "reported_behavior": "A right swipe on iOS Web reportedly showed a white frame and triggered onWillPop. The report links a video and names no browser or exact navigation path.",
+      "comment_findings": "The project owner asked for the GetX version. The reporter supplied 4.6.5, and another participant asked for a solution. No diagnosis or cross-browser outcome appears in the export.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2871#issuecomment-1682449303",
+        "https://github.com/jonataslaw/getx/issues/2871#issuecomment-1682673135",
+        "https://github.com/jonataslaw/getx/issues/2871#issuecomment-1685097495"
+      ],
+      "vf": {
+        "disposition": "later scope decision",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:118 explains VF browser history behavior through routerConfig.",
+          "packages/vf_router/README.md:120 records Chrome interaction evidence and separate physical Android and iOS navigation qualification.",
+          "docs/testing/vf-1.0-outstanding-cases.md:46 records the queued native iPhone edge-swipe check."
+        ],
+        "proposed_action": "If iOS WebKit browser navigation becomes a supported lane, exercise a same-document Back swipe with an explicit history entry and record displayed route, ownership, and any blank frames. Keep the browser gesture separate from the queued native iPhone page gesture."
+      }
+    },
+    {
+      "number": 3188,
+      "title": "Why GetX 5 with nested navigation will remove previous route and delete its controller",
+      "url": "https://github.com/jonataslaw/getx/issues/3188",
+      "source": "getx-open-issues/issues/003188-why-getx-5-with-nested-navigation-will-remove-previous-route-and-delete-its-cont/003188-why-getx-5-with-nested-navigation-will-remove-previous-route-and-delete-its-cont.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "nested owner disposal and argument overshadow report",
+      "reported_behavior": "Pushing a nested child reportedly removed and disposed its parent. The reporter also saw a parent controller recreated with the child's parameter map, which lacked the parent's required ID.",
+      "comment_findings": "The reporter added the parameter-loss case with screenshots. A second user asked how to solve the route switching behavior.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3188#issuecomment-2304077516",
+        "https://github.com/jonataslaw/getx/issues/3188#issuecomment-2562089909"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter",
+          "vf_core"
+        ],
+        "tracker_ids": [
+          "GX-NAV-02",
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:115 asserts the ancestor and child guard requests have independently resolved parameters.",
+          "packages/vf_router/test/nested_navigation_test.dart:145 asserts popping the child preserves the exact parent owner and only retires the child.",
+          "packages/vf_router/README.md:42 documents typed data per nested entry and an explicit direct-link fallback."
+        ],
+        "proposed_action": "Attach to existing nested-route ownership and typed-argument findings, especially #2183 and #3037. The VF ancestor binding and distinct parameter assertions already exercise the behavior at issue."
+      }
+    },
+    {
+      "number": 3360,
+      "title": "CupertinoSheetRoute rendering exception",
+      "url": "https://github.com/jonataslaw/getx/issues/3360",
+      "source": "getx-open-issues/issues/003360-cupertinosheetroute-rendering-exception/003360-cupertinosheetroute-rendering-exception.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "reported Cupertino sheet rendering mismatch after a page push",
+      "reported_behavior": "The author showed different rendering from showCupertinoSheet after GetX navigation than from the root page. Image references illustrate both states, and the comments describe the transition mixins implicated.",
+      "comment_findings": "A second participant confirmed the symptom. The thread later attributed it to differences between Flutter MaterialPageRoute and GetPageRoute transition mixins. That attribution is a community diagnosis and no fix is recorded.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3360#issuecomment-3430716747",
+        "https://github.com/jonataslaw/getx/issues/3360#issuecomment-3431176737",
+        "https://github.com/jonataslaw/getx/issues/3360#issuecomment-3652745133"
+      ],
+      "vf": {
+        "disposition": "later scope decision",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-UI-02"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:1212 selects Flutter CupertinoPage on iOS or under CupertinoApp.",
+          "packages/vf_router/test/recipe_route_presentation_test.dart:123 verifies configured page transitions in a widget fixture.",
+          "packages/vf_flutter/lib/src/owned_bottom_sheet_route.dart:3 shows the official owned sheet uses Material presentation."
+        ],
+        "proposed_action": "Group with #1949 and #2337. If native Cupertino sheet interoperability enters the app scope, compare the native sheet above a root and a VF-pushed page on iPhone, checking background transform, dragging and exact result settlement. Existing host evidence covers Material sheets."
+      }
+    },
+    {
+      "number": 1433,
+      "title": "<Web : forward button> is not working",
+      "url": "https://github.com/jonataslaw/getx/issues/1433",
+      "source": "getx-open-issues/issues/001433-web-forward-button-is-not-working/001433-web-forward-button-is-not-working.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "historical browser Forward support and configuration report",
+      "reported_behavior": "Named GetX Navigator 1.0 pages could go Back in Chrome but reportedly supplied no usable browser Forward entry.",
+      "comment_findings": "A contributor explained that the example's Navigator 1.0 path did not use browser history and pointed to work on Navigator 2.0. The author acknowledged the explanation.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1433#issuecomment-842777396",
+        "https://github.com/jonataslaw/getx/issues/1433#issuecomment-842797171"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "packages/vf_router/README.md:118 directs clients to mount the VF routerConfig to activate its URL-only history policy.",
+          "docs/testing/vf-1.0-outstanding-cases.md:12 records a Chrome Forward operation rebuilding a fresh addressable route."
+        ],
+        "proposed_action": "Attach to the existing browser Forward evidence and #3314. The distinct same-template parameter case from #2318 can extend the same fixture without adding a broad Forward case.",
+        "verification": {
+          "status": "pass",
+          "lane": "Chrome via Playwright MCP against a Flutter hash-URL development fixture",
+          "date": "2026-11-28",
+          "test": "$VF_EVIDENCE_ROOT/getx-review-batch-05.lGYlTL/vf_route_history/lib/main.dart",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-05.lGYlTL/playwright-history-ids.json",
+          "scope": "Opening item 42 and item 43, then using browser Back and Forward, kept the URL, visible item and committed owner aligned. Each entry got a fresh item controller and scope. The previous item disposed once, while the account scope persisted."
+        }
+      }
+    },
+    {
+      "number": 1863,
+      "title": "Get.testMode does not work with Get.dialog",
+      "url": "https://github.com/jonataslaw/getx/issues/1863",
+      "source": "getx-open-issues/issues/001863-get-testmode-does-not-work-with-get-dialog/001863-get-testmode-does-not-work-with-get-dialog.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "support report about fixture requirements for dialogs",
+      "reported_behavior": "Setting Get.testMode and invoking a controller's global dialog API in a Dart test reportedly failed on a missing Navigator context.",
+      "comment_findings": "One commenter experienced the same issue with navigation. Another reported switching to a widget test with a mounted GetMaterialApp.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1863#issuecomment-971412802",
+        "https://github.com/jonataslaw/getx/issues/1863#issuecomment-1118995124"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-UI-01"
+        ],
+        "evidence": [
+          "packages/vf_flutter/test/owned_presentation_test.dart:41 verifies a typed unavailable-host failure before mounting.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:742 tests a scoped dialog through an injected fake target without mounting a Flutter Navigator.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:686 covers a default target with an actual mounted host."
+        ],
+        "proposed_action": "Explain the same test split in the owned presentation documentation if useful to consumers. Use an injected target for controller logic and a mounted widget fixture for actual route rendering and interaction."
+      }
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "foundationEdges": {
+    "vf_flutter": [
+      "flutter",
+      "vf_contracts",
+      "vf_core",
+      "vf_config",
+      "vf_diagnostics",
+      "vf_logger"
+    ],
+    "vf_core": [
+      "vf_contracts"
+    ],
+    "vf_config": [
+      "vf_contracts"
+    ],
+    "vf_diagnostics": [
+      "vf_contracts"
+    ],
+    "vf_logger": [
+      "vf_contracts"
+    ]
+  },
+  "umbrellaEdges": {
+    "v_cli_flutter": [
+      "flutter",
+      "vf_contracts",
+      "vf_flutter"
+    ]
+  },
+  "features": {
+    "state": {
+      "package": "vf_state",
+      "excludedFamilies": [
+        "signals",
+        "preact_signals"
+      ],
+      "edges": {
+        "vf_state": [
+          "flutter",
+          "signals_flutter",
+          "vf_contracts",
+          "vf_core"
+        ],
+        "signals_flutter": [
+          "signals_core"
+        ],
+        "signals_core": [
+          "preact_signals"
+        ]
+      }
+    },
+    "router": {
+      "package": "vf_router",
+      "excludedFamilies": [
+        "go_router"
+      ],
+      "edges": {
+        "vf_router": [
+          "flutter",
+          "go_router",
+          "vf_contracts",
+          "vf_core",
+          "vf_flutter"
+        ]
+      }
+    },
+    "http": {
+      "package": "vf_dio",
+      "excludedFamilies": [
+        "dio"
+      ],
+      "edges": {
+        "vf_dio": [
+          "dio",
+          "vf_contracts",
+          "vf_core"
+        ],
+        "dio": [
+          "dio_web_adapter"
+        ]
+      }
+    },
+    "storage": {
+      "package": "vf_storage",
+      "excludedFamilies": [
+        "shared_preferences",
+        "flutter_secure_storage"
+      ],
+      "edges": {
+        "vf_storage": [
+          "flutter",
+          "flutter_secure_storage",
+          "shared_preferences",
+          "vf_contracts",
+          "vf_flutter"
+        ],
+        "shared_preferences": [
+          "shared_preferences_android",
+          "shared_preferences_foundation",
+          "shared_preferences_linux",
+          "shared_preferences_platform_interface",
+          "shared_preferences_web",
+          "shared_preferences_windows"
+        ],
+        "flutter_secure_storage": [
+          "flutter_secure_storage_darwin",
+          "flutter_secure_storage_linux",
+          "flutter_secure_storage_platform_interface",
+          "flutter_secure_storage_web",
+          "flutter_secure_storage_windows"
+        ]
+      }
+    },
+    "cache": {
+      "package": "vf_cache",
+      "excludedFamilies": [],
+      "edges": {
+        "vf_cache": [
+          "vf_contracts",
+          "vf_core"
+        ]
+      }
+    },
+    "i18n": {
+      "package": "vf_i18n",
+      "excludedFamilies": [
+        "slang"
+      ],
+      "edges": {
+        "vf_i18n": [
+          "flutter",
+          "intl",
+          "vf_contracts",
+          "vf_flutter"
+        ]
+      }
+    }
+  },
+  "replacements": {
+    "reference_router": {
+      "reference_router": [
+        "flutter",
+        "vf_flutter"
+      ]
+    }
+  },
+  "fixtures": {
+    "full": {
+      "flags": [],
+      "modules": [
+        "state",
+        "router",
+        "http",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache",
+        "i18n"
+      ]
+    },
+    "minimal": {
+      "flags": [
+        "--minimal"
+      ],
+      "modules": []
+    },
+    "custom-no-http-router": {
+      "flags": [
+        "--exclude=http,router"
+      ],
+      "modules": [
+        "state",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache",
+        "i18n"
+      ]
+    },
+    "custom": {
+      "flags": [
+        "--include=state,router,http,storage.preferences,storage.native_secure,cache,i18n"
+      ],
+      "modules": [
+        "state",
+        "router",
+        "http",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache",
+        "i18n"
+      ]
+    },
+    "custom-no-state": {
+      "flags": [
+        "--exclude=state"
+      ],
+      "modules": [
+        "router",
+        "http",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache",
+        "i18n"
+      ]
+    },
+    "custom-no-router": {
+      "flags": [
+        "--exclude=router"
+      ],
+      "modules": [
+        "state",
+        "http",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache",
+        "i18n"
+      ]
+    },
+    "custom-no-http": {
+      "flags": [
+        "--exclude=http"
+      ],
+      "modules": [
+        "state",
+        "router",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache",
+        "i18n"
+      ]
+    },
+    "custom-no-storage": {
+      "flags": [
+        "--exclude=storage"
+      ],
+      "modules": [
+        "state",
+        "router",
+        "http",
+        "cache",
+        "i18n"
+      ]
+    },
+    "custom-no-cache": {
+      "flags": [
+        "--exclude=cache"
+      ],
+      "modules": [
+        "state",
+        "router",
+        "http",
+        "storage.preferences",
+        "storage.native_secure",
+        "i18n"
+      ]
+    },
+    "custom-no-i18n": {
+      "flags": [
+        "--exclude=i18n"
+      ],
+      "modules": [
+        "state",
+        "router",
+        "http",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache"
+      ]
+    },
+    "custom-preferences-only": {
+      "flags": [
+        "--include=storage.preferences"
+      ],
+      "modules": [
+        "storage.preferences"
+      ]
+    },
+    "custom-native-secure-only": {
+      "flags": [
+        "--include=storage.native_secure"
+      ],
+      "modules": [
+        "storage.native_secure"
+      ]
+    },
+    "custom-reference-router": {
+      "flags": [
+        "--exclude=router"
+      ],
+      "modules": [
+        "state",
+        "http",
+        "storage.preferences",
+        "storage.native_secure",
+        "cache",
+        "i18n"
+      ],
+      "replacement": "reference_router"
+    }
+  }
+}

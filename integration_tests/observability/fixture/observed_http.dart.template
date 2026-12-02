@@ -1,0 +1,52 @@
+import 'package:http/http.dart' as http;
+import 'package:vf_contracts/vf_contracts.dart';
+
+/// Adds a safe outcome to a caller-owned HTTP client.
+final class ObservedHttp {
+  ObservedHttp(this._client, {this.events = const VfEventEmitter.noop()});
+
+  final http.Client _client;
+  final VfEventEmitter events;
+
+  Future<http.Response> get(Uri uri) {
+    const category = 'http';
+    const event = 'request.finished';
+    if (!events.isEnabledFor(category, event, VfLogLevel.info) &&
+        !events.isEnabledFor(category, event, VfLogLevel.error)) {
+      return _client.get(uri);
+    }
+    final operation = VfOperationContext.start(parent: VfOperationContext.current);
+    return operation.run(() async {
+      final clock = Stopwatch()..start();
+      try {
+        final response = await _client.get(uri);
+        final failed = response.statusCode >= 400;
+        events.emit(
+          category: category,
+          event: event,
+          level: failed ? VfLogLevel.error : VfLogLevel.info,
+          data: () => {
+            'statusCode': response.statusCode,
+            'method': 'GET',
+            'durationMs': clock.elapsedMilliseconds,
+            'outcome': failed ? 'failed' : 'ok',
+            if (failed) 'errorCode': 'http_status_failed',
+          },
+        );
+        return response;
+      } on Object {
+        events.emit(
+          category: category,
+          event: event,
+          level: VfLogLevel.error,
+          data: () => {
+            'durationMs': clock.elapsedMilliseconds,
+            'outcome': 'failed',
+            'errorCode': 'http_transport_failed',
+          },
+        );
+        rethrow;
+      }
+    });
+  }
+}

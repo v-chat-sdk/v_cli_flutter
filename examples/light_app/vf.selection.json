@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "starterSourceVersion": 5,
+  "starterAppearance": false,
+  "template": "vf.feature_first",
+  "projectName": "light_app",
+  "organization": "com.example",
+  "composition": "custom",
+  "modules": [
+    "state",
+    "router",
+    "http"
+  ],
+  "providers": {
+    "state": "state",
+    "navigation": "router",
+    "navigation.flutter_mount": "router",
+    "http": "http"
+  },
+  "targets": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "starterSha256": {
+    "lib/main.dart": "1e943a68c81ecfd20722e6795b9ce45f5603b6474850d3a980f61b0f83162c48",
+    "lib/framework/vf.dart": "dd34367bfb0728c3d3bbe1802200e0c54322449dc797581128555fbaf2dd6cde",
+    "lib/framework/starter_config.dart": "fb6324935922a244b52fdcc04578f55465b0458724559a6001e382436a2b67fe"
+  }
+}

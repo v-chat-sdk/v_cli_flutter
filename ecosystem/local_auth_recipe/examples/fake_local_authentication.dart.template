@@ -1,0 +1,35 @@
+import 'dart:async';
+
+import 'package:local_auth/local_auth.dart';
+
+final class FakeLocalAuthentication extends LocalAuthentication {
+  bool supported = true;
+  Completer<bool>? supportResponse;
+  final response = Completer<bool>();
+  int prompts = 0;
+  int stops = 0;
+  String? reason;
+
+  @override
+  Future<bool> isDeviceSupported() async =>
+      supportResponse?.future ?? supported;
+
+  @override
+  Future<bool> authenticate({
+    required String localizedReason,
+    Iterable<Object> authMessages = const [],
+    bool biometricOnly = false,
+    bool sensitiveTransaction = true,
+    bool persistAcrossBackgrounding = false,
+  }) {
+    reason = localizedReason;
+    prompts++;
+    return response.future;
+  }
+
+  @override
+  Future<bool> stopAuthentication() async {
+    stops++;
+    return true;
+  }
+}

@@ -1,0 +1,56 @@
+schema_version: 1
+app:
+  name: counter
+  display_name: "Counter"
+  org: com.example
+  template: modular
+  composition: full
+  modules: [state, router, http, storage, cache, i18n]
+  platforms:
+    - web
+environments:
+  dev:
+    role: development
+    flavor: dev
+    ios_scheme: dev
+    android_application_id: com.example.counter.dev
+    ios_bundle_id: com.example.counter.dev
+    display_name: "Counter DEV"
+    env_file: config/.env.dev
+    api_url: "https://dev-api.example.com"
+    web_origin: "https://dev.example.com"
+    web_port: 5171
+    storage_namespace: counter_dev
+    log_level: debug
+    debug_inspection: true
+    mcp_enabled: true
+  staging:
+    role: staging
+    flavor: staging
+    ios_scheme: staging
+    android_application_id: com.example.counter.staging
+    ios_bundle_id: com.example.counter.staging
+    display_name: "Counter STG"
+    env_file: config/.env.staging
+    api_url: "https://staging-api.example.com"
+    web_origin: "https://staging.example.com"
+    web_port: 5172
+    storage_namespace: counter_staging
+    log_level: info
+    debug_inspection: true
+    mcp_enabled: true
+  prod:
+    role: production
+    flavor: prod
+    ios_scheme: prod
+    android_application_id: com.example.counter
+    ios_bundle_id: com.example.counter
+    display_name: "Counter"
+    env_file: config/.env.prod
+    api_url: "https://api.example.com"
+    web_origin: "https://app.example.com"
+    web_port: 5173
+    storage_namespace: counter_prod
+    log_level: warning
+    debug_inspection: false
+    mcp_enabled: false

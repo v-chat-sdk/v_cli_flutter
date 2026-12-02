@@ -1,0 +1,7 @@
+The VF DevTools carrier includes a compiled Flutter Web extension when packaged
+for release. The built extension keeps the tool-generated dependency notices at
+extension/devtools/build/assets/NOTICES.
+
+The extension is built from tool/vf_devtools_app in the V CLI Flutter source
+repository. The package does not require Flutter or DevTools engine packages at
+runtime in a Dart consumer.

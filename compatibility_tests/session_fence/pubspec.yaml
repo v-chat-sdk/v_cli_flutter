@@ -1,0 +1,28 @@
+name: vf1_session_probe
+description: Standalone VF 1.0 session fence compatibility fixture.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: 3.14.0
+  flutter: 3.50.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sqlite3: 3.9.1
+  web: 1.1.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: system
+      name: /usr/lib/libsqlite3.dylib
+
+flutter:
+  uses-material-design: false

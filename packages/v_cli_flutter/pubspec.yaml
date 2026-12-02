@@ -1,0 +1,28 @@
+name: v_cli_flutter
+description: Full V CLI Flutter runtime composition with routing, state, services, and diagnostics.
+version: 0.1.0-dev.1
+repository: https://github.com/v-chat-sdk/v_cli_flutter/tree/main/packages/v_cli_flutter
+issue_tracker: https://github.com/v-chat-sdk/v_cli_flutter/issues
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  vf_cache: ^0.1.0-dev.1
+  vf_contracts: ^0.1.0-dev.1
+  vf_flutter: ^0.1.0-dev.1
+  vf_dio: ^0.1.0-dev.1
+  vf_i18n: ^0.1.0-dev.1
+  vf_router: ^0.1.0-dev.1
+  vf_state: ^0.1.0-dev.1
+  vf_storage: ^0.1.0-dev.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  lints: 6.1.0
+  flutter_test:
+    sdk: flutter

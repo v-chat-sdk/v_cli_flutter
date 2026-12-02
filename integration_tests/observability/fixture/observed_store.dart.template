@@ -1,0 +1,31 @@
+import 'package:vf_contracts/vf_contracts.dart';
+
+/// Observes a fenced store transaction while preserving its actual result.
+final class ObservedStore {
+  ObservedStore(this.store, {this.events = const VfEventEmitter.noop()});
+
+  final VfFencedDocumentStore store;
+  final VfEventEmitter events;
+
+  Future<VfBatchCommit> insert(
+    VfGenerationId generation,
+    String collection,
+    String key,
+    List<int> bytes,
+  ) => events.observe(
+    category: 'storage',
+    event: 'transaction.finished',
+    action: () => store.compareAndTransact(
+      generation,
+      collection: collection,
+      key: key,
+      expected: null,
+      batch: VfSessionBatch([VfSessionMutation.put(collection, key, bytes)]),
+    ),
+    outcome: (result) => switch (result.status) {
+      VfCommitStatus.committed => VfObservedOutcome.committed,
+      VfCommitStatus.rejected => VfObservedOutcome.rejected,
+      VfCommitStatus.unknown => VfObservedOutcome.unknown,
+    },
+  );
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "starterSourceVersion": 5,
+  "starterAppearance": false,
+  "officialRecipeExtensions": [
+    "typedRoutes"
+  ],
+  "template": "vf.feature_first",
+  "projectName": "playground",
+  "organization": "com.example",
+  "composition": "custom",
+  "modules": [
+    "state",
+    "router"
+  ],
+  "providers": {
+    "state": "state",
+    "navigation": "router",
+    "navigation.flutter_mount": "router"
+  },
+  "targets": [
+    "web"
+  ],
+  "starterSha256": {
+    "lib/main.dart": "85ddc4470e7ec3a9bbd1dd778bde017fe68b3b1547086e05fe19c717e3111151",
+    "lib/framework/vf.dart": "087d8eb57075b0234016fc730ab20baaa7596c387375d1e4ba9eee7afb32ed44",
+    "lib/framework/starter_config.dart": "3126e30363991d5592bce4bc227110b6645309b3f939c82528144dd87818c7c9"
+  }
+}

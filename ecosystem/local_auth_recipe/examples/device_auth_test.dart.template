@@ -1,0 +1,218 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_auth/local_auth.dart';
+
+import '../lib/device_auth_probe_app.dart';
+import '../lib/features/device_auth/device_auth.dart';
+import '../lib/features/device_auth/device_auth_page.dart';
+import '../lib/features/device_auth/device_auth_prompt_gate.dart';
+import '../lib/features/device_auth/native_device_auth.dart';
+import '../lib/framework/vf.dart';
+import 'connected_navigation_test.dart' show withFrames;
+import 'fake_local_authentication.dart';
+
+void main() {
+  final promptGate = DeviceAuthPromptGate();
+  for (final (code, outcome) in [
+    (LocalAuthExceptionCode.userCanceled, DeviceAuthResult.canceled),
+    (LocalAuthExceptionCode.noBiometricHardware, DeviceAuthResult.unavailable),
+    (
+      LocalAuthExceptionCode.noBiometricsEnrolled,
+      DeviceAuthResult.needsEnrollment,
+    ),
+    (LocalAuthExceptionCode.temporaryLockout, DeviceAuthResult.lockedOut),
+    (LocalAuthExceptionCode.deviceError, DeviceAuthResult.failed),
+  ]) {
+    test('maps local_auth ${code.name} to ${outcome.name}', () async {
+      final plugin = FakeLocalAuthentication();
+      final capability = NativeDeviceAuth(plugin, promptGate);
+      final attempt = capability.authenticate(isOwnerActive: _active);
+      await Future<void>.value();
+      expect(plugin.prompts, 1);
+      plugin.response.completeError(LocalAuthException(code: code));
+      expect(await attempt, outcome);
+    });
+  }
+
+  test('unsupported native hardware does not prompt', () async {
+    final plugin = FakeLocalAuthentication()..supported = false;
+    expect(
+      await NativeDeviceAuth(
+        plugin,
+        promptGate,
+      ).authenticate(isOwnerActive: _active),
+      DeviceAuthResult.unavailable,
+    );
+    expect(plugin.prompts, 0);
+  });
+
+  test(
+    'retiring an in-progress support check prevents a later prompt',
+    () async {
+      final plugin = FakeLocalAuthentication()
+        ..supportResponse = Completer<bool>();
+      final capability = NativeDeviceAuth(plugin, promptGate);
+      final attempt = capability.authenticate(isOwnerActive: _active);
+      await capability.cancel();
+      plugin.supportResponse!.complete(true);
+      expect(await attempt, DeviceAuthResult.canceled);
+      expect(plugin.prompts, 0);
+      expect(plugin.stops, 0);
+    },
+  );
+
+  test('retirement fences a completed support check before disposal', () async {
+    var ownerActive = true;
+    final plugin = FakeLocalAuthentication()
+      ..supportResponse = Completer<bool>();
+    final capability = NativeDeviceAuth(plugin, promptGate);
+    final attempt = capability.authenticate(isOwnerActive: () => ownerActive);
+    ownerActive = false;
+    plugin.supportResponse!.complete(true);
+    expect(await attempt, DeviceAuthResult.canceled);
+    expect(plugin.prompts, 0);
+  });
+
+  test(
+    'a competing route cannot stop the prompt held by another route',
+    () async {
+      final firstPlugin = FakeLocalAuthentication();
+      final first = NativeDeviceAuth(firstPlugin, promptGate);
+      final firstAttempt = first.authenticate(isOwnerActive: _active);
+      await Future<void>.value();
+      expect(firstPlugin.prompts, 1);
+
+      final secondPlugin = FakeLocalAuthentication();
+      final second = NativeDeviceAuth(secondPlugin, promptGate);
+      expect(
+        await second.authenticate(isOwnerActive: _active),
+        DeviceAuthResult.busy,
+      );
+      await second.cancel();
+      expect(secondPlugin.prompts, 0);
+      expect(secondPlugin.stops, 0);
+      expect(firstPlugin.stops, 0);
+
+      firstPlugin.response.complete(true);
+      expect(await firstAttempt, DeviceAuthResult.verified);
+      final retry = second.authenticate(isOwnerActive: _active);
+      await Future<void>.value();
+      expect(secondPlugin.prompts, 1);
+      secondPlugin.response.complete(false);
+      expect(await retry, DeviceAuthResult.rejected);
+    },
+  );
+
+  test('unsupported platforms never construct the native plugin', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final capability = createPlatformDeviceAuth(
+      promptGate,
+      createLocalAuthentication: () => fail('Unexpected native activation.'),
+    );
+    expect(capability.isAvailable, isFalse);
+    expect(
+      await capability.authenticate(isOwnerActive: _active),
+      DeviceAuthResult.unsupported,
+    );
+  });
+
+  test(
+    'maps an unexpected platform failure without forwarding its details',
+    () async {
+      final plugin = FakeLocalAuthentication();
+      final attempt = NativeDeviceAuth(
+        plugin,
+        promptGate,
+      ).authenticate(isOwnerActive: _active);
+      await Future<void>.value();
+      expect(plugin.prompts, 1);
+      plugin.response.completeError(
+        PlatformException(
+          code: 'platform_error',
+          message: 'Private platform details',
+        ),
+      );
+      expect(await attempt, DeviceAuthResult.failed);
+    },
+  );
+
+  testWidgets(
+    'mounted native adapter succeeds and suppresses a retired result',
+    (tester) async {
+      final plugins = <FakeLocalAuthentication>[];
+      await tester.pumpWidget(
+        DeviceAuthProbeApp(
+          createDeviceAuth: () {
+            final plugin = FakeLocalAuthentication();
+            plugins.add(plugin);
+            return NativeDeviceAuth(plugin, promptGate);
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      final home = find.text('Open device authentication');
+      final root = VfScopeBinding.of(tester.element(home)).root;
+      final router = await root.resolve(VfRouterModule.routerKey);
+
+      await tester.tap(home);
+      await tester.pumpAndSettle();
+      final first = tester
+          .widget<DeviceAuthPage>(find.byType(DeviceAuthPage))
+          .controller;
+      final button = find.text('Verify on this device');
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('Waiting for device authentication.'), findsOneWidget);
+      expect(plugins.single.prompts, 1);
+      expect(plugins.single.reason, isNotEmpty);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Verify on this device'),
+            )
+            .onPressed,
+        isNull,
+      );
+      plugins.single.response.complete(true);
+      await tester.pumpAndSettle();
+      expect(find.text('Device authentication succeeded.'), findsOneWidget);
+      expect(await withFrames(tester, router.pop<void>()), isTrue);
+      await tester.pumpAndSettle();
+      expect(first.lifecycle, VfControllerLifecycle.disposed);
+      expect(plugins.single.stops, 0);
+
+      await tester.tap(home);
+      await tester.pumpAndSettle();
+      final second = tester
+          .widget<DeviceAuthPage>(find.byType(DeviceAuthPage))
+          .controller;
+      expect(second, isNot(same(first)));
+      expect(
+        find.text('Confirm your identity with your device.'),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(plugins.last.prompts, 1);
+      expect(await withFrames(tester, router.pop<void>()), isTrue);
+      await tester.pumpAndSettle();
+      expect(second.lifecycle, VfControllerLifecycle.disposed);
+      expect(plugins.last.stops, 1);
+      plugins.last.response.complete(true);
+      await tester.pumpAndSettle();
+      expect(find.text('Device authentication succeeded.'), findsNothing);
+      expect(home, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await withFrames(tester, root.close());
+    },
+  );
+}
+
+bool _active() => true;

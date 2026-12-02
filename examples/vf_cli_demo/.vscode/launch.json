@@ -1,0 +1,83 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "VF CLI Demo (Development — Native)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=config/.env.dev",
+        "--dart-define=VF_NATIVE_FLAVOR=dev"
+      ]
+    },
+    {
+      "name": "VF CLI Demo (Development — Web)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=config/.env.dev",
+        "--web-hostname=127.0.0.1",
+        "--web-port=5171",
+        "--dart-define=VF_WEB_ORIGIN=http://127.0.0.1:5171"
+      ]
+    },
+    {
+      "name": "VF CLI Demo (Staging — Native)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "staging",
+        "--dart-define-from-file=config/.env.staging",
+        "--dart-define=VF_NATIVE_FLAVOR=staging"
+      ]
+    },
+    {
+      "name": "VF CLI Demo (Staging — Web)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=config/.env.staging",
+        "--web-hostname=localhost",
+        "--web-port=5172",
+        "--dart-define=VF_WEB_ORIGIN=http://localhost:5172"
+      ]
+    },
+    {
+      "name": "VF CLI Demo (Production — Native)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "prod",
+        "--dart-define-from-file=config/.env.prod",
+        "--dart-define=VF_NATIVE_FLAVOR=prod"
+      ]
+    },
+    {
+      "name": "VF CLI Demo (Production — Web)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=config/.env.prod",
+        "--web-hostname=::1",
+        "--web-port=5173",
+        "--dart-define=VF_WEB_ORIGIN=http://[::1]:5173"
+      ]
+    }
+  ]
+}

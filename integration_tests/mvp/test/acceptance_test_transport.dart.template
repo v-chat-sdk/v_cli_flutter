@@ -1,0 +1,61 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+/// Host-only transport that deliberately ignores cancellation until release.
+final class AcceptanceTestTransport implements HttpClientAdapter {
+  Completer<void>? _release;
+  bool lateResponseCompleted = false;
+  bool closed = false;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final route = options.uri.pathSegments;
+    final endpoint = route.last;
+    final environment = route[1];
+    switch (endpoint) {
+      case 'delayed':
+        final gate = _release = Completer<void>();
+        await gate.future;
+        lateResponseCompleted = true;
+      case 'value':
+        break;
+      case 'stats':
+        return _json({'pendingDelayedRequests': _release == null ? 0 : 1});
+      case 'release':
+        final gate = _release;
+        _release = null;
+        gate!.complete();
+        return _json({'released': true});
+      default:
+        return _json({}, status: 404);
+    }
+    return _json({
+      'environment': environment,
+      'value': '$environment-fixture-value',
+      'markerReceived': options.headers['x-vf-fixture-marker'] == 'p3.4-dio',
+    });
+  }
+
+  ResponseBody _json(Map<String, Object> data, {int status = 200}) =>
+      ResponseBody.fromString(
+        jsonEncode(data),
+        status,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+
+  @override
+  void close({bool force = false}) {
+    closed = true;
+    _release?.complete();
+    _release = null;
+  }
+}

@@ -1,0 +1,4 @@
+#include "Release.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.lightApp
+APP_DISPLAY_NAME = Light App
+INFOPLIST_KEY_CFBundleDisplayName = Light App

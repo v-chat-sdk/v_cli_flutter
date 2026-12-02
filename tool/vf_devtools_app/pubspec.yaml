@@ -1,0 +1,27 @@
+name: vf_devtools_app
+description: Unpublished Flutter DevTools extension builder app for vf_devtools.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  devtools_app_shared: 0.5.1
+  devtools_extensions: 0.5.1
+  flutter:
+    sdk: flutter
+  vf_contracts:
+    path: ../../packages/vf_contracts
+  vm_service: ^15.4.0
+
+dev_dependencies:
+  devtools_shared: ^13.1.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  yaml: ^3.1.4
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,28 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Future<void> performIosSwipe(
+  WidgetTester tester,
+  NavigatorState navigator, {
+  required bool commit,
+}) async {
+  final size = tester.getSize(find.byType(Navigator).first);
+  final gesture = await tester.startGesture(Offset(1, size.height / 2));
+  await gesture.moveBy(const Offset(32, 0));
+  await gesture.moveBy(Offset(size.width * (commit ? 0.72 : 0.18), 0));
+  await tester.pump();
+  expect(navigator.userGestureInProgress, isTrue);
+  if (commit) {
+    await gesture.up();
+  } else {
+    await gesture.cancel();
+  }
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapControl(WidgetTester tester, String label) async {
+  final finder = find.text(label);
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}

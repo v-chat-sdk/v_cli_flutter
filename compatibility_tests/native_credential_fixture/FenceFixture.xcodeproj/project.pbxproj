@@ -1,0 +1,72 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  objectVersion = 56;
+  objects = {
+    F10000000000000000000001 = {isa = PBXBuildFile; fileRef = F10000000000000000000002; };
+    F10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+    F10000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = FenceFixture.app; sourceTree = BUILT_PRODUCTS_DIR; };
+    F10000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FenceFixture.entitlements; sourceTree = "<group>"; };
+    F10000000000000000000005 = {isa = PBXGroup; children = (F10000000000000000000002, F10000000000000000000004, F10000000000000000000006); sourceTree = "<group>"; };
+    F10000000000000000000006 = {isa = PBXGroup; children = (F10000000000000000000003); name = Products; sourceTree = "<group>"; };
+    F10000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000001); runOnlyForDeploymentPostprocessing = 0; };
+    F10000000000000000000008 = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = F1000000000000000000000A;
+      buildPhases = (F10000000000000000000007);
+      buildRules = ();
+      dependencies = ();
+      name = FenceFixture;
+      productName = FenceFixture;
+      productReference = F10000000000000000000003;
+      productType = "com.apple.product-type.application";
+    };
+    F10000000000000000000009 = {
+      isa = PBXProject;
+      buildConfigurationList = F1000000000000000000000B;
+      compatibilityVersion = "Xcode 14.0";
+      developmentRegion = en;
+      knownRegions = (en, Base);
+      mainGroup = F10000000000000000000005;
+      productRefGroup = F10000000000000000000006;
+      projectDirPath = "";
+      projectRoot = "";
+      targets = (F10000000000000000000008);
+    };
+    F1000000000000000000000A = {
+      isa = XCConfigurationList;
+      buildConfigurations = (F1000000000000000000000C);
+      defaultConfigurationName = Debug;
+    };
+    F1000000000000000000000B = {
+      isa = XCConfigurationList;
+      buildConfigurations = (F1000000000000000000000D);
+      defaultConfigurationName = Debug;
+    };
+    F1000000000000000000000C = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        CODE_SIGN_ENTITLEMENTS = FenceFixture.entitlements;
+        CODE_SIGN_STYLE = Manual;
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+        CURRENT_PROJECT_VERSION = 1;
+        GENERATE_INFOPLIST_FILE = YES;
+        INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+        MARKETING_VERSION = 1.0;
+        PRODUCT_BUNDLE_IDENTIFIER = com.example.vf.synthetic.fixture;
+        PRODUCT_NAME = FenceFixture;
+        SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+        SWIFT_VERSION = 5.0;
+        TARGETED_DEVICE_FAMILY = "1,2";
+      };
+      name = Debug;
+    };
+    F1000000000000000000000D = {
+      isa = XCBuildConfiguration;
+      buildSettings = {SDKROOT = iphoneos; };
+      name = Debug;
+    };
+  };
+  rootObject = F10000000000000000000009;
+}

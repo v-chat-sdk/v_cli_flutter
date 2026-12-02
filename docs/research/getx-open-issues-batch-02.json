@@ -1,0 +1,1009 @@
+{
+  "title": "GetX open issues review batch 02",
+  "review_date": "2026-11-28",
+  "source_manifest": "getx-open-issues/manifest.json",
+  "prior_pilot": "docs/research/getx-open-issues-pilot.json",
+  "existing_tracker": "docs/research/getx-issue-coverage.json",
+  "selection": "Three disjoint groups extend the pilot themes of navigation and lifecycle plus reactive, HTTP and presentation APIs. Reviewers considered each available description and every exported comment from the local snapshot.",
+  "evidence_boundary": "Upstream reports describe developer experience. VF evidence identifies existing scopes and checks. Proposals in this batch retain research status.",
+  "coverage": {
+    "issues_reviewed": 27,
+    "exported_comments_reviewed": 118,
+    "github_comment_count_for_reviewed_issues": 119,
+    "incomplete_issue_numbers": [
+      1836
+    ],
+    "issue_numbers_without_exported_body": [
+      1768
+    ],
+    "dispositions": {
+      "documentation candidate": 7,
+      "existing VF evidence": 6,
+      "insufficient evidence": 1,
+      "verification candidate": 13
+    },
+    "total_issues_reviewed_with_pilot": 47,
+    "total_exported_comments_reviewed_with_pilot": 251,
+    "snapshot_issue_count": 519,
+    "snapshot_issues_remaining": 472
+  },
+  "batches": [
+    {
+      "topic": "Platform and browser Back",
+      "issue_numbers": [
+        3021,
+        3216,
+        2955,
+        2107,
+        3114,
+        3121,
+        3314,
+        2381,
+        2704
+      ]
+    },
+    {
+      "topic": "Route, widget and overlay ownership",
+      "issue_numbers": [
+        3327,
+        1759,
+        1113,
+        2970,
+        2986,
+        1836,
+        2123,
+        1135,
+        2393
+      ]
+    },
+    {
+      "topic": "Reactive state, HTTP and snackbar APIs",
+      "issue_numbers": [
+        1790,
+        970,
+        1159,
+        3000,
+        1764,
+        3144,
+        1768,
+        2269,
+        3343
+      ]
+    }
+  ],
+  "merged_follow_ups": [
+    {
+      "area": "Native Back veto",
+      "issue_numbers": [
+        3021,
+        3216,
+        2381,
+        2704
+      ],
+      "action": "Use one Android nested veto check and one iPhone edge-swipe check with an allowed positive control.",
+      "queue": "docs/testing/vf-1.0-outstanding-cases.md#queued-physical-navigation-checks"
+    },
+    {
+      "area": "Browser behavior",
+      "issue_numbers": [
+        3121,
+        3314,
+        3144
+      ],
+      "action": "Check a restored route Back control before any page click. Qualify deadlines separately for unauthenticated browser requests and authenticated Fetch."
+    },
+    {
+      "area": "Owner identity through UI changes",
+      "issue_numbers": [
+        1759,
+        1113,
+        2970,
+        1135,
+        2393
+      ],
+      "action": "Reuse the pilot route and form fixtures to check same-key replacement, real text-input ownership after a same-path reset, and route-owned state under PageView or responsive subtree changes."
+    },
+    {
+      "area": "Replay and exact presentation handles",
+      "issue_numbers": [
+        1764,
+        3343
+      ],
+      "action": "Verify a new multipart body on admitted auth replay. Check that closing an expired snackbar handle leaves its active successor interactive."
+    }
+  ],
+  "issues": [
+    {
+      "number": 3021,
+      "title": "iOS swipe back works with new PopScope widget and canPop: false",
+      "url": "https://github.com/jonataslaw/getx/issues/3021",
+      "source": "getx-open-issues/issues/003021-ios-swipe-back-works-with-new-popscope-widget-and-canpop-false/003021-ios-swipe-back-works-with-new-popscope-widget-and-canpop-false.json",
+      "exported_comments_reviewed": 13,
+      "github_comment_count": 13,
+      "issue_body_available": true,
+      "classification": "historical bug report with maintainer fix announcement",
+      "reported_behavior": "On GetX 4.6.6 with Flutter 3.16.7, the iOS swipe gesture reportedly popped a named route whose PopScope had canPop false. The report names a physical iPhone 15 and a simulator.",
+      "comment_findings": "Several users describe the same bypass and workarounds. A separate non-GetX comment reports the opposite gesture symptom. The repository owner asked about GetPage.canPop and then reported fixing the problem. One participant reported success and asked where the change was published. The available thread does not identify the exact release artifact.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3021#issuecomment-2445010853",
+        "https://github.com/jonataslaw/getx/issues/3021#issuecomment-2567092969",
+        "https://github.com/jonataslaw/getx/issues/3021#issuecomment-2642572225",
+        "https://github.com/jonataslaw/getx/issues/3021#issuecomment-2654947594",
+        "https://github.com/jonataslaw/getx/issues/3021#issuecomment-2655230262",
+        "https://github.com/jonataslaw/getx/issues/3021#issuecomment-2662465383"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "docs/designs/vf_ecosystem/design_draft.md:414 describes preserving ownership on a pop veto or canceled gesture.",
+          "docs/testing/mvp-verification.md:14 records historical committed and canceled Cupertino gestures in the iOS simulator. A pop veto on a physical iPhone was not established by that run."
+        ],
+        "proposed_action": "Use as corroboration for the pilot #3140 physical iOS case. With the platform transition, first prove an enabled edge swipe can pop. With the veto enabled, verify the same route entry and owner stay live, and the pending result stays unresolved. After the veto is lifted, require one pop, one result and one teardown."
+      }
+    },
+    {
+      "number": 3216,
+      "title": "Setting the PopScope's canPop to false is invalid",
+      "url": "https://github.com/jonataslaw/getx/issues/3216",
+      "source": "getx-open-issues/issues/003216-setting-the-popscope-s-canpop-to-false-is-invalid/003216-setting-the-popscope-s-canpop-to-false-is-invalid.json",
+      "exported_comments_reviewed": 10,
+      "github_comment_count": 10,
+      "issue_body_available": true,
+      "classification": "bug report with distinct native and browser variants",
+      "reported_behavior": "A GetX 5 RC 9.2 example reportedly ignored PopScope canPop false on an Android emulator. A Chrome user separately reported that the app-bar Back action was blocked while the browser Back action still navigated.",
+      "comment_findings": "Users echoed the problem. A participant reported success with a custom dispatcher, and another recommended 4.7.2. A later participant still reported a problem without a setup. The Android and browser reports exercise different entry points, and the replies do not establish one cause or a released fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3216#issuecomment-2365252810",
+        "https://github.com/jonataslaw/getx/issues/3216#issuecomment-2372735735",
+        "https://github.com/jonataslaw/getx/issues/3216#issuecomment-2540373589",
+        "https://github.com/jonataslaw/getx/issues/3216#issuecomment-2540399542",
+        "https://github.com/jonataslaw/getx/issues/3216#issuecomment-2680256945",
+        "https://github.com/jonataslaw/getx/issues/3216#issuecomment-3783170012"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:285 routes explicit pop through the current entry and Navigator.maybePop.",
+          "packages/vf_router/test/nested_navigation_test.dart:624 exercises simulated platform Back with a modal and a pending guard.",
+          "docs/designs/vf_ecosystem/design_draft.md:442 defines browser history as a distinct navigation path."
+        ],
+        "proposed_action": "Add a vetoed phase to the existing physical Android nested-Back check. Compare system Back and in-app Back on the same guarded detail and verify both owner identity and result settlement remain unchanged while the veto applies. Use the Chrome report to illustrate the document and browser-history boundary in router guidance."
+      }
+    },
+    {
+      "number": 2955,
+      "title": "WillPopScope not working",
+      "url": "https://github.com/jonataslaw/getx/issues/2955",
+      "source": "getx-open-issues/issues/002955-willpopscope-not-working/002955-willpopscope-not-working.json",
+      "exported_comments_reviewed": 9,
+      "github_comment_count": 9,
+      "issue_body_available": true,
+      "classification": "ambiguous support report with a separate fullscreen report",
+      "reported_behavior": "The issue opener said WillPopScope did not work under GetMaterialApp. A commenter separately said physical Back exited an app in fullscreen video instead of leaving fullscreen on GetX 5.",
+      "comment_findings": "The owner asked about GetX 5 and suggested BackButtonListener, then asked whether Get.backLegacy was used. The fullscreen commenter answered no. Other replies discuss potentially unrelated controller-disposal differences between Flutter versions and conflicting upgrade advice. The original report omits platform, widget composition and a reproduction.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2955#issuecomment-1788120307",
+        "https://github.com/jonataslaw/getx/issues/2955#issuecomment-1789433028",
+        "https://github.com/jonataslaw/getx/issues/2955#issuecomment-1789801389",
+        "https://github.com/jonataslaw/getx/issues/2955#issuecomment-1790111568",
+        "https://github.com/jonataslaw/getx/issues/2955#issuecomment-1790474642",
+        "https://github.com/jonataslaw/getx/issues/2955#issuecomment-1790634288",
+        "https://github.com/jonataslaw/getx/issues/2955#issuecomment-1805369729"
+      ],
+      "vf": {
+        "disposition": "insufficient evidence",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_flutter/test/owned_presentation_test.dart:155 proves platform Back closes a VF-owned native dialog once, preserves the page and delays cleanup until transition detachment.",
+          "docs/designs/vf_ecosystem/design_draft.md:436 gives a mounted modal priority before the visible branch."
+        ],
+        "proposed_action": "Keep the fullscreen report as supporting context for Back precedence. A separately reproducible Flutter fullscreen surface is needed before proposing a dedicated VF regression."
+      }
+    },
+    {
+      "number": 2107,
+      "title": "iOS swipe back feature is not work in sibling structure",
+      "url": "https://github.com/jonataslaw/getx/issues/2107",
+      "source": "getx-open-issues/issues/002107-ios-swipe-back-feature-is-not-work-in-sibling-structure/002107-ios-swipe-back-feature-is-not-work-in-sibling-structure.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "usage and bug report at a shell boundary",
+      "reported_behavior": "The iOS edge swipe reportedly returned from a child path to its root but did not return between sibling paths. The reporter wanted to hide a bottom tab bar while showing tab detail without losing the tab controller.",
+      "comment_findings": "The reporter clarified that moving detail outside the nested tab path hid the bar but also removed its controller. A user corroborated the symptom, the repository owner asked about the release candidate, and the discussion did not show a confirmed follow-up run.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2107#issuecomment-1007103662",
+        "https://github.com/jonataslaw/getx/issues/2107#issuecomment-1451371183",
+        "https://github.com/jonataslaw/getx/issues/2107#issuecomment-1454358840",
+        "https://github.com/jonataslaw/getx/issues/2107#issuecomment-1473340693"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "docs/designs/vf_ecosystem/design_draft.md:410 distinguishes selecting a branch with go from adding a fresh stack entry with push.",
+          "docs/designs/vf_ecosystem/design_draft.md:436 makes tab layout app-owned and retains branch state in process."
+        ],
+        "proposed_action": "Explain the difference between selecting a sibling destination and pushing a reversible detail. Show that the app shell controls whether its tab bar is visible for the selected detail. Add an enabled edge-swipe scenario to physical iOS qualification only where it adds coverage beyond the existing positive control."
+      }
+    },
+    {
+      "number": 3114,
+      "title": "Nested Navigation State Not Retained on Back to \"Navigation\" Tab",
+      "url": "https://github.com/jonataslaw/getx/issues/3114",
+      "source": "getx-open-issues/issues/003114-nested-navigation-state-not-retained-on-back-to-navigation-tab/003114-nested-navigation-state-not-retained-on-back-to-navigation-tab.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "bug report and feature expectation",
+      "reported_behavior": "A GetX 5 RC 6 user expected a product detail to remain active after switching tabs and expected an explicit tap on the current tab to reset that tab.",
+      "comment_findings": "A commenter attributed the symptom to history configuration and linked an example that they said preserves state. A GetX 4.6.6 commenter described a distinct overlay-disposal assertion and a stock Navigator workaround. No reply establishes a release fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3114#issuecomment-2138548698",
+        "https://github.com/jonataslaw/getx/issues/3114#issuecomment-2141127950",
+        "https://github.com/jonataslaw/getx/issues/3114#issuecomment-2148405881"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:795 uses an indexed tab shell, pushes detail, switches tabs, and returns to the same detail entry, with the original visibility and open scope.",
+          "docs/designs/vf_ecosystem/design_draft.md:436 specifies app-owned branch selection and in-process retention."
+        ],
+        "proposed_action": "Link the report to retained-tab coverage. Document tab reselect and reset behavior as app policy so ordinary switching preserves the active detail."
+      }
+    },
+    {
+      "number": 3121,
+      "title": "[5.0.0-release-candidate-6] - PopScope not working in Flutter WEB",
+      "url": "https://github.com/jonataslaw/getx/issues/3121",
+      "source": "getx-open-issues/issues/003121-5-0-0-release-candidate-6-popscope-not-working-in-flutter-web/003121-5-0-0-release-candidate-6-popscope-not-working-in-flutter-web.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "browser history report with a separate Android claim",
+      "reported_behavior": "In Chrome with Flutter 3.22.1 and GetX 5 RC 6, browser Back reportedly left a pushed page despite its PopScope canPop false and without invoking the page callback.",
+      "comment_findings": "Two replies echoed the report. Another user reported a hardware-Back symptom on Android without code or version detail. The thread does not show whether browser Back performed in-app history navigation or left the document.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3121#issuecomment-2193925200",
+        "https://github.com/jonataslaw/getx/issues/3121#issuecomment-2888460314",
+        "https://github.com/jonataslaw/getx/issues/3121#issuecomment-2910967810"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:310 explicitly calls Navigator.maybePop for an in-app pop.",
+          "docs/designs/vf_ecosystem/design_draft.md:442 specifies that browser Back and Forward follow the declared URL history and reconcile route ownership."
+        ],
+        "proposed_action": "Join this evidence with the unsaved-edits guidance from pilot #1966. Distinguish in-app Navigator pop, browser URL history and leaving the document. Tell app authors to persist or restore drafts independently of the Navigator pop veto."
+      }
+    },
+    {
+      "number": 3314,
+      "title": "Browser Back Navigation issue",
+      "url": "https://github.com/jonataslaw/getx/issues/3314",
+      "source": "getx-open-issues/issues/003314-browser-back-navigation-issue/003314-browser-back-navigation-issue.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "corroborated browser UI symptom with uncertain cause",
+      "reported_behavior": "After browser Back, a Back affordance reportedly remained hidden until the user clicked the rendered page. The report does not establish whether it was browser chrome or an application control.",
+      "comment_findings": "The reporter said focus and forced-update workarounds did not help and proposed a Flutter history/rebuild explanation. Another user reported similar behavior on GetX 4.7.2. The cause was not established.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3314#issuecomment-2840854808",
+        "https://github.com/jonataslaw/getx/issues/3314#issuecomment-2841061089",
+        "https://github.com/jonataslaw/getx/issues/3314#issuecomment-3172412417"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-NAV-07"
+        ],
+        "evidence": [
+          "docs/testing/vf-1.0-outstanding-cases.md:12 records a Chrome history run covering visible route, displaced results and owner identity.",
+          "docs/designs/vf_ecosystem/design_draft.md:442 calls for observing browser state across repeated Back and Forward."
+        ],
+        "proposed_action": "Extend an existing Playwright history witness to verify a named in-app Back affordance on the restored intermediate route before any additional click or tap in the page. Record browser URL and app control independently."
+      }
+    },
+    {
+      "number": 2381,
+      "title": "No action from WillPopScope with GetRouterOutlet ",
+      "url": "https://github.com/jonataslaw/getx/issues/2381",
+      "source": "getx-open-issues/issues/002381-no-action-from-willpopscope-with-getrouteroutlet/002381-no-action-from-willpopscope-with-getrouteroutlet.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "nested Android Back bug report with suggested dispatcher workaround",
+      "reported_behavior": "On Flutter 2.10.4 with GetX 4.6.5, a WillPopScope around a nested GetRouterOutlet returned false but the route reportedly still went back on Android.",
+      "comment_findings": "A user asked for a solution. Another supplied a custom root dispatcher with a route-name test. The available replies do not confirm that workaround was tried in the original example.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2381#issuecomment-1249050110",
+        "https://github.com/jonataslaw/getx/issues/2381#issuecomment-1748098263"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:624 covers simulated platform Back behind a modal and a pending native guard.",
+          "docs/testing/mvp-verification.md:13 records physical Android Back on an earlier simple two-route stack."
+        ],
+        "proposed_action": "Use as support for the same nested Android veto phase as #3216, with the veto scoped to the actual active detail. Compare blocked and enabled phases and verify parent and inactive-branch identities. Treat the legacy outlet structure as historical context."
+      }
+    },
+    {
+      "number": 2704,
+      "title": "BUG: Getx 5.x WillPopScope press the back button cannot be intercepted",
+      "url": "https://github.com/jonataslaw/getx/issues/2704",
+      "source": "getx-open-issues/issues/002704-bug-getx-5-x-willpopscope-press-the-back-button-cannot-be-intercepted/002704-bug-getx-5-x-willpopscope-press-the-back-button-cannot-be-intercepted.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "historical native back veto report",
+      "reported_behavior": "On GetX 5.x, a phone Back press reportedly closed a route even though its WillPopScope callback returned false. The reporter did not see that behavior on 4.6.5.",
+      "comment_findings": "A contributor suggested BackButtonListener. A participant said an app using PopScope plus a confirmation dialog worked in production for them. The reply did not establish the original route topology or a GetX release fix.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2704#issuecomment-1444988327",
+        "https://github.com/jonataslaw/getx/issues/2704#issuecomment-1927041341"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_router/lib/src/go_router_adapter.dart:310 delegates portable pop to Navigator.maybePop.",
+          "docs/designs/vf_ecosystem/design_draft.md:414 ties actual committed removal and retained route ownership to pop disposition."
+        ],
+        "proposed_action": "Add to the same Android nested veto family as #3216 and #2381. Exercise the current Flutter PopScope API on the detail and compare blocked default Back with an allowed or explicitly confirmed exit instead of carrying the legacy WillPopScope setup into VF."
+      }
+    },
+    {
+      "number": 3327,
+      "title": "why the Controller instances not destory after call function `onClose()`",
+      "url": "https://github.com/jonataslaw/getx/issues/3327",
+      "source": "getx-open-issues/issues/003327-why-the-controller-instances-not-destory-after-call-function-onclose/003327-why-the-controller-instances-not-destory-after-call-function-onclose.json",
+      "exported_comments_reviewed": 8,
+      "github_comment_count": 8,
+      "issue_body_available": true,
+      "classification": "User-reported controller-lifetime failure with setup-dependent workaround",
+      "reported_behavior": "The reporter used Flutter 3.29.1 and GetX 4.7.2. A form page opened through an app-specific route helper ran its controller's close hook on Back, yet reopening reportedly reused the instance without rerunning initialization.",
+      "comment_findings": "The reporter says a per-lookup Get.create setup worked and moving registration into a binding did not work for their setup. Peers suggested GetBuilder or a route factory. The author later showed the wrapper forwarding to Get.to. The thread gives no maintainer determination or independent minimal reproduction.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3327#issuecomment-2713254417",
+        "https://github.com/jonataslaw/getx/issues/3327#issuecomment-2731487863",
+        "https://github.com/jonataslaw/getx/issues/3327#issuecomment-2767907572",
+        "https://github.com/jonataslaw/getx/issues/3327#issuecomment-3688373178"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "v_cli_flutter",
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:66 opens a second instance before the old one detaches and asserts a fresh controller, fresh scope, fresh counter, and one disposal for each controller.",
+          "packages/vf_state/README.md:73 explains route-scoped registration and acquisition through VfWatch.owned."
+        ],
+        "proposed_action": "Link the report as evidence for distinct route owners and reuse the route-scoped registration recipe. Use the resolved controller and scope identities to diagnose reopen behavior."
+      }
+    },
+    {
+      "number": 1759,
+      "title": "onClose not called sometimes!",
+      "url": "https://github.com/jonataslaw/getx/issues/1759",
+      "source": "getx-open-issues/issues/001759-onclose-not-called-sometimes/001759-onclose-not-called-sometimes.json",
+      "exported_comments_reviewed": 6,
+      "github_comment_count": 6,
+      "issue_body_available": true,
+      "classification": "User-reported same-name replacement cleanup failure",
+      "reported_behavior": "On Android with Flutter 2.2.3 and GetX 4.3.6, the reporter saw a close callback after a normal pop. After replacing a route with the same name, the later pop logged deletion without the expected close callback.",
+      "comment_findings": "The owner requested reproducible code and a precise trigger. The reporter clarified the missing hook occurs on the pop after replacement. Another user reported the same symptom. The export contains navigation logs but no complete fixture or confirmed upstream cause.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1759#issuecomment-897125763",
+        "https://github.com/jonataslaw/getx/issues/1759#issuecomment-897129965",
+        "https://github.com/jonataslaw/getx/issues/1759#issuecomment-1010797733"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-05",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_router/test/navigation_settlement_test.dart:141 checks exact settlement and new entry IDs under repeated same-URI replacement.",
+          "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:73 checks controller cleanup and isolation for pop followed by immediate reentry."
+        ],
+        "proposed_action": "Exercise top replacement followed by pop with two actual controllers registered under one route-local key. Assert distinct live identities, one cleanup for each controller after its entry detaches, and exactly-once outcomes. Reuse the existing entry-settlement and rapid-reentry fixtures.",
+        "verification": {
+          "status": "pass",
+          "lane": "macOS Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/vf_router/test/nested_navigation_test.dart:1246",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-08.pPBjPW/vf_router.final.log",
+          "command": "flutter test --no-pub test/nested_navigation_test.dart --timeout 30s --reporter expanded",
+          "scope": "Two pushes with the same route and URI used the same registration key in separate scopes. Replacing the upper entry at that URI completed its exact outcome once as replaced. The replacement and lower page each resolved its own value on tap. The lower entry retained its identity and returned its own result once, with each scoped resource disposed once."
+        }
+      }
+    },
+    {
+      "number": 1113,
+      "title": "Get.off Named: New page is built before controllers are removed from memory",
+      "url": "https://github.com/jonataslaw/getx/issues/1113",
+      "source": "getx-open-issues/issues/001113-get-off-named-new-page-is-built-before-controllers-are-removed-from-memory/001113-get-off-named-new-page-is-built-before-controllers-are-removed-from-memory.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "Reported controller reuse with maintainer-described fix",
+      "reported_behavior": "On the iOS simulator with Flutter 1.22.6 and GetX 3.25.4, replacing Splash with Login reportedly exposed the outgoing service instance in Login. Its ID and counter persisted although a deletion appeared in logs.",
+      "comment_findings": "Several participants corroborated the timing problem. The repository owner said a PR fixed the problem with lazy registration and included revised code. The comment gives no PR link or release version, so the exported thread establishes the owner's statement but cannot verify merge, release, or the eager-registration path.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1113#issuecomment-841616618",
+        "https://github.com/jonataslaw/getx/issues/1113#issuecomment-883226635"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "v_cli_flutter",
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-01",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_router/test/local_scope_acceptance_test.dart:49 records fresh scope identity and usability when resetting to Home, and checks old owners are disposed.",
+          "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:77 asserts the new route controller is usable while its older peer is isolated and disposed."
+        ],
+        "proposed_action": "Attach the issue to the existing owner-isolation cases. If extending the replacement test for #1759, reuse the same assertion for two distinct route names that deliberately register the same service key."
+      }
+    },
+    {
+      "number": 2970,
+      "title": "A TextEditingController was used after being disposed",
+      "url": "https://github.com/jonataslaw/getx/issues/2970",
+      "source": "getx-open-issues/issues/002970-a-texteditingcontroller-was-used-after-being-disposed/002970-a-texteditingcontroller-was-used-after-being-disposed.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "User-reported resource use after disposal on same-path reentry",
+      "reported_behavior": "A Web report using Flutter 3.16 and GetX 4.6.6 shows a page with a form controller failing after resetting to the same path or moving rapidly. The reporter attributed this to reuse of an instance whose disposal was still pending.",
+      "comment_findings": "An Android follow-up gave Flutter 3.13.5, and an iPhone follow-up gave Flutter 3.35.4 without specifying its GetX version. The author tentatively recalled a unique-registration workaround. These reports corroborate the symptom across setups without isolating a shared root cause.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2970#issuecomment-2245490828",
+        "https://github.com/jonataslaw/getx/issues/2970#issuecomment-2327988016",
+        "https://github.com/jonataslaw/getx/issues/2970#issuecomment-3326085441"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "v_cli_flutter",
+          "vf_router",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-01",
+          "GX-NAV-06",
+          "GX-STATE-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/local_scope_acceptance_test.dart:53 checks that resetting to the same named destination gives a fresh usable scope.",
+          "packages/v_cli_flutter/test/rapid_route_reentry_test.dart:66 checks rapid replacement of the controller lifetime with a counter resource."
+        ],
+        "proposed_action": "Compare against pilot #1193 and reuse its form fixture where practical. Test reset to the current path with a real owned TextEditingController and an outgoing transition. Assert that text input still works in the new instance and disposal hits only the old controller until the new entry leaves."
+      }
+    },
+    {
+      "number": 2986,
+      "title": "when I use Get.dialog() to show a dialog, then I use Get.back() back dialog, at the same time ,the page widget's getxController  operator onClose(), how to solve this problem.",
+      "url": "https://github.com/jonataslaw/getx/issues/2986",
+      "source": "getx-open-issues/issues/002986-when-i-use-get-dialog-to-show-a-dialog-then-i-use-get-back-back-dialog-at-the-sa/002986-when-i-use-get-dialog-to-show-a-dialog-then-i-use-get-back-back-dialog-at-the-sa.json",
+      "exported_comments_reviewed": 5,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "Reported overlay dismissal affecting a background page controller",
+      "reported_behavior": "A bottom-navigation PageView reportedly ran a background page controller's close hook when a dialog opened from the main page was dismissed. The opener provided no pinned GetX or Flutter version.",
+      "comment_findings": "The opener reported that Flutter's showDialog avoided the symptom. Another user reported a Navigator.pop workaround after a Flutter 3.16.3 or 3.16.4 upgrade. Others described differences when dismissing from another page or suggested a duplicate Back call. The export does not establish which navigator received each original pop.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2986#issuecomment-1855078525",
+        "https://github.com/jonataslaw/getx/issues/2986#issuecomment-1859383941",
+        "https://github.com/jonataslaw/getx/issues/2986#issuecomment-1882369886",
+        "https://github.com/jonataslaw/getx/issues/2986#issuecomment-3190950066"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_flutter",
+          "vf_router"
+        ],
+        "tracker_ids": [
+          "GX-UI-02",
+          "GX-NAV-03"
+        ],
+        "evidence": [
+          "packages/vf_flutter/test/owned_presentation_test.dart:102 checks scope-driven exact overlay close while preserving an unrelated sheet and nested dialog.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:141 dismisses the exact sheet without popping either page."
+        ],
+        "proposed_action": "Link to the narrowly targeted dismissal evidence and the exact-dialog-handle recipe. Retain the PageView variant alongside pilot #2563 for any future combined page-and-presentation test."
+      }
+    },
+    {
+      "number": 1836,
+      "title": "Controller not disposing off automatically when going back to previous screen.",
+      "url": "https://github.com/jonataslaw/getx/issues/1836",
+      "source": "getx-open-issues/issues/001836-controller-not-disposing-off-automatically-when-going-back-to-previous-screen/001836-controller-not-disposing-off-automatically-when-going-back-to-previous-screen.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 5,
+      "issue_body_available": true,
+      "classification": "User-reported automatic disposal boundary with incomplete discussion",
+      "reported_behavior": "On Android with Flutter 2.2.3 and GetX 4.3.8, a second screen used standard Flutter navigation with a controller registered through Get.put. Its counter reportedly retained stale state when the page was popped and reopened.",
+      "comment_findings": "The author said GetX navigation also failed in an unspecified variant. Replies disagreed about registering during build and suggested manual deletion on widget disposal. Four of five upstream comments are present. The pasted example supports the standalone navigation setup and gives no confirmed cause for the later variant.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1836#issuecomment-913159934",
+        "https://github.com/jonataslaw/getx/issues/1836#issuecomment-1077440382",
+        "https://github.com/jonataslaw/getx/issues/1836#issuecomment-1151949581"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01",
+          "GX-NAV-06"
+        ],
+        "evidence": [
+          "packages/vf_flutter/README.md:72 documents explicit child ownership under native Flutter navigation and the separate borrowed-scope widget.",
+          "packages/vf_flutter/test/scope_binding_test.dart:40 pushes a native route with an explicit feature child scope, then checks its cleanup on pop and the root remaining open."
+        ],
+        "proposed_action": "Cross-link the native Flutter route and explicit child-scope example from controller lifecycle guidance. Show fresh page-local state on reopen, and define root lifetime only for intentionally shared state."
+      }
+    },
+    {
+      "number": 2123,
+      "title": "GetBuilder onClose not getting called in important cases",
+      "url": "https://github.com/jonataslaw/getx/issues/2123",
+      "source": "getx-open-issues/issues/002123-getbuilder-onclose-not-getting-called-in-important-cases/002123-getbuilder-onclose-not-getting-called-in-important-cases.json",
+      "exported_comments_reviewed": 4,
+      "github_comment_count": 4,
+      "issue_body_available": true,
+      "classification": "Repeated reports of skipped widget-local controller cleanup",
+      "reported_behavior": "Users reported that removing a widget containing GetBuilder configured with global false did not run the controller's close hook. The opener called out subscription cleanup and reported Flutter 2.5.2 and GetX 4.3.6.",
+      "comment_findings": "Participants reported the same behavior on GetX 4.6.1, 4.6.5, and 4.6.6. One linked a pull request and requested review. The comments do not establish the pull request's disposition or release behavior.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2123#issuecomment-1047314252",
+        "https://github.com/jonataslaw/getx/issues/2123#issuecomment-1181390914",
+        "https://github.com/jonataslaw/getx/issues/2123#issuecomment-2378579162"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01",
+          "GX-STATE-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/local_scope_acceptance_test.dart:70 toggles one scoped widget out of the tree and checks its exact owner closes while its sibling keeps the same owner and provider.",
+          "packages/vf_flutter/README.md:79 documents that VfScopeBinding.child closes on unmount and distinguishes a borrowed scope."
+        ],
+        "proposed_action": "Show conditional widget-local scope ownership and registration of a cancellable subscription. Tie cancellation to owned scope disposal, and keep a route-owned controller outside the conditional subtree when it should survive toggling."
+      }
+    },
+    {
+      "number": 1135,
+      "title": "PageView快速切换时回退页面，GetX Controller有概率不执行dispose",
+      "url": "https://github.com/jonataslaw/getx/issues/1135",
+      "source": "getx-open-issues/issues/001135-pageview快速切换时回退页面-getx-controller有概率不执行dispose/001135-pageview快速切换时回退页面-getx-controller有概率不执行dispose.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "User-reported intermittent PageView cleanup race",
+      "reported_behavior": "A Flutter 1.22.6 and GetX 3.24 report describes switching quickly among PageView children with controller bindings, then leaving during a switch. One or more child controllers reportedly stayed alive. Android was easier to reproduce than iOS.",
+      "comment_findings": "A participant linked a similar issue. The author distinguished their case from a simple missed binding because ordinary Back worked and failures followed rapid repeated switching. The report does not give a complete runnable PageView fixture or independent confirmation of the exact trigger.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1135#issuecomment-790229016",
+        "https://github.com/jonataslaw/getx/issues/1135#issuecomment-790234383"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_router",
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-NAV-03",
+          "GX-STATE-04"
+        ],
+        "evidence": [
+          "packages/vf_router/test/nested_navigation_test.dart:869 verifies retained navigator-tab identities and lifetimes across switches.",
+          "packages/vf_router/test/nested_navigation_test.dart:904 closes the tab route tree and verifies each tracked owner releases once, child before parent. This fixture uses navigator tabs."
+        ],
+        "proposed_action": "Exercise rapid transitions in one Flutter PageView with explicit page- or widget-owned resources, then remove the enclosing route mid-transition. Assert each mounted child and parent disposes once and pending child work cannot publish."
+      }
+    },
+    {
+      "number": 2393,
+      "title": "Controller deleted and removed from memory when use LayoutBuilder from responsive app.",
+      "url": "https://github.com/jonataslaw/getx/issues/2393",
+      "source": "getx-open-issues/issues/002393-controller-deleted-and-removed-from-memory-when-use-layoutbuilder-from-responsiv/002393-controller-deleted-and-removed-from-memory-when-use-layoutbuilder-from-responsiv.json",
+      "exported_comments_reviewed": 3,
+      "github_comment_count": 3,
+      "issue_body_available": true,
+      "classification": "User-reported owner loss during responsive subtree replacement",
+      "reported_behavior": "A width threshold changed a LayoutBuilder subtree between a narrow Scaffold and a wider Row containing another Scaffold. The reporter said the route controller was deleted while the same page remained open on Windows and Web with Flutter 3.0.1 and GetX 4.6.5.",
+      "comment_findings": "Three participants reported the same symptom without providing differing versions or fixing it. There is a concrete layout transition and initial reproduction, but no maintainer diagnosis, and the thread does not show whether every report used the same registration boundaries.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/2393#issuecomment-1509218668",
+        "https://github.com/jonataslaw/getx/issues/2393#issuecomment-3095117504"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01",
+          "GX-STATE-04"
+        ],
+        "evidence": [
+          "packages/vf_flutter/test/scope_binding_test.dart:76 proves route instance owners stay open when a mounted borrowed subtree is removed and close only when the owner closes.",
+          "packages/vf_state/README.md:75 documents route-scoped controller acquisition and disposal with the route."
+        ],
+        "proposed_action": "Flip the same mounted route between narrow and wide LayoutBuilder subtrees while a route-owned controller is loading. Assert the route owner and controller persist, only widget-owned children retire, and controller disposal occurs once after the route leaves."
+      }
+    },
+    {
+      "number": 1790,
+      "title": "RXSet rebuild all obx if value changed or not changed",
+      "url": "https://github.com/jonataslaw/getx/issues/1790",
+      "source": "getx-open-issues/issues/001790-rxset-rebuild-all-obx-if-value-changed-or-not-changed/001790-rxset-rebuild-all-obx-if-value-changed-or-not-changed.json",
+      "exported_comments_reviewed": 0,
+      "github_comment_count": 0,
+      "issue_body_available": true,
+      "classification": "single upstream bug report",
+      "reported_behavior": "On Flutter 2.2.3 and GetX 4.3.8, one button adds a wrapped User to a users set while separate Obx builders read users and names. The reporter says both builders run, including when they expect no value change.",
+      "comment_findings": "The snapshot contains no comments or maintainer finding. The supplied sample mutates a Set of Rx<User> wrappers and does not measure whether repeated presses are equal at the collection boundary.",
+      "comment_urls": [],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-STATE-01"
+        ],
+        "evidence": [
+          "packages/vf_state/test/reactive_ownership_test.dart:13 checks build counts for independent projections of one map.",
+          "packages/vf_state/test/reactive_ownership_test.dart:144 checks batched collection replacement and equal replacement suppression."
+        ],
+        "proposed_action": "Extend selective rebuild evidence with two independently watched native set signals. Verify that a real users-set change rebuilds only its consumer and that an equal replacement leaves both build counts unchanged. Define test equality using domain IDs or value equality."
+      }
+    },
+    {
+      "number": 970,
+      "title": "Obx doesn't update ListView in GetWidget ",
+      "url": "https://github.com/jonataslaw/getx/issues/970",
+      "source": "getx-open-issues/issues/000970-obx-doesn-t-update-listview-in-getwidget/000970-obx-doesn-t-update-listview-in-getwidget.json",
+      "exported_comments_reviewed": 12,
+      "github_comment_count": 12,
+      "issue_body_available": true,
+      "classification": "reported ownership misuse with unresolved version-specific follow-ups",
+      "reported_behavior": "On GetX 3.24.0, the reporter swapped lazyPut for Get.create around a page and its dialogs and saw the reactive list stop updating after the first build. They wanted one fresh Jottings controller per page visit.",
+      "comment_findings": "The owner and a collaborator distinguished a shared screen controller from a factory that creates separate instances for list items or lookups. Replacing GetWidget with GetView alone did not help the reporter. Constructor injection resolved the reporter’s case. Other users reported row-controller issues after upgrading, and one said the suggested 3.26.0 upgrade still created one fewer controller than expected.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-753704045",
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-753930419",
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-754103998",
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-754709739",
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-774108687",
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-794428639",
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-795290457",
+        "https://github.com/jonataslaw/getx/issues/970#issuecomment-796693930"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_state",
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_state/test/owned_controller_test.dart:62 verifies shared acquisition within one live page scope and a separate controller in a new scope.",
+          "packages/vf_router/test/local_scope_acceptance_test.dart:70 verifies independent same-type sibling scopes and surviving identities."
+        ],
+        "proposed_action": "Document when a list and its dialog should share one route-owned controller versus when each interactive row should own its controller. Pass the existing page controller or the exact route scope into the dialog, and use a separate stable widget identity and scope for each independently owned row."
+      }
+    },
+    {
+      "number": 1159,
+      "title": "Get.create + GetWidget + ListView same listview item controller is recreated when using RxList.insert()",
+      "url": "https://github.com/jonataslaw/getx/issues/1159",
+      "source": "getx-open-issues/issues/001159-get-create-getwidget-listview-same-listview-item-controller-is-recreated-when-us/001159-get-create-getwidget-listview-same-listview-item-controller-is-recreated-when-us.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": true,
+      "classification": "reported list item identity problem with community workaround",
+      "reported_behavior": "With Flutter 2.0.1 and GetX 3.26.0, an append looks correct but prepending to an RxList appears as a duplicated last row. The ListView.separated builder creates unkeyed GetWidget tiles with local controllers.",
+      "comment_findings": "One participant reproduced the symptom and rebuilt the list as a workaround. Another participant reported that assigning each tile a unique ValueKey fixed their case. The export contains no maintainer confirmation.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1159#issuecomment-824604475",
+        "https://github.com/jonataslaw/getx/issues/1159#issuecomment-1069220346"
+      ],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_flutter",
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-DI-01"
+        ],
+        "evidence": [
+          "packages/vf_flutter/lib/src/vf_scope_binding.dart:13 documents a widget-owned child scope and key-based replacement.",
+          "packages/vf_router/test/local_scope_acceptance_test.dart:70 tests keyed sibling-scope identity and removal in a Row. The upstream list reorder remains a different scenario."
+        ],
+        "proposed_action": "Pair stable row IDs and the builder’s child-index mapping where applicable with per-row scope ownership. If using a fixture, edit one row’s local state, prepend and reorder, then assert identity follows the model ID and removal disposes only the deleted row."
+      }
+    },
+    {
+      "number": 3000,
+      "title": "RxList in Getx bindStream, but Obx keep get old data emmited",
+      "url": "https://github.com/jonataslaw/getx/issues/3000",
+      "source": "getx-open-issues/issues/003000-rxlist-in-getx-bindstream-but-obx-keep-get-old-data-emmited/003000-rxlist-in-getx-bindstream-but-obx-keep-get-old-data-emmited.json",
+      "exported_comments_reviewed": 0,
+      "github_comment_count": 0,
+      "issue_body_available": true,
+      "classification": "single intermittent stale-stream report",
+      "reported_behavior": "When a chat page is reopened from history, an RxList sometimes shows a previous room’s SQL stream data. The snippets show branches calling bindStream for the selected room; they omit owner setup, teardown and a deterministic reproduction.",
+      "comment_findings": "The snapshot contains no comments or confirmation of the reporter’s suspected bindStream cause.",
+      "comment_urls": [],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_state"
+        ],
+        "tracker_ids": [
+          "GX-STATE-02"
+        ],
+        "evidence": [
+          "packages/vf_state/test/reactive_ownership_test.dart:272 exercises replacement with queued stale data, error and done, one admitted current source, and zero active registrations after closure.",
+          "docs/research/getx-issue-coverage.json:346 records GX-STATE-02 and the retained package receipt."
+        ],
+        "proposed_action": "Attach the report as supporting evidence for the source-replacement contract. For streams whose displayed values are room-specific, document a route-owned subscription or an explicit source replacement with an appropriate data reset. Retain SQL query and chat-history behavior as app-level concerns."
+      }
+    },
+    {
+      "number": 1764,
+      "title": "GetConnect stream has already been listened to on multipart use",
+      "url": "https://github.com/jonataslaw/getx/issues/1764",
+      "source": "getx-open-issues/issues/001764-getconnect-stream-has-already-been-listened-to-on-multipart-use/001764-getconnect-stream-has-already-been-listened-to-on-multipart-use.json",
+      "exported_comments_reviewed": 7,
+      "github_comment_count": 7,
+      "issue_body_available": true,
+      "classification": "repeated upstream multipart upload report",
+      "reported_behavior": "The GetX 4.3.7 report shows a GetConnect provider with an authenticator and two MultipartFile parts. Upload hits a stream-already-listened-to exception. Later users report the same symptom with 4.3.8 and 4.6.1, including a single file with form fields.",
+      "comment_findings": "Users reported migrating to Dio or package:http. Another showed a multipart construction pattern. A contributor reported success after removing a fixed Content-Type from their header modifier. The thread does not establish whether retry, MIME headers, or another path reused the body stream in the original report.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1764#issuecomment-917685807",
+        "https://github.com/jonataslaw/getx/issues/1764#issuecomment-989164750",
+        "https://github.com/jonataslaw/getx/issues/1764#issuecomment-1040420987",
+        "https://github.com/jonataslaw/getx/issues/1764#issuecomment-1124581176",
+        "https://github.com/jonataslaw/getx/issues/1764#issuecomment-2305418926"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_http"
+        ],
+        "tracker_ids": [
+          "GX-HTTP-02"
+        ],
+        "evidence": [
+          "packages/vf_http/lib/src/dio_http_client.dart:333 builds a second body through replayBody.",
+          "packages/vf_http/lib/src/dio_http_client.dart:390 evaluates replay eligibility after an authenticated 401.",
+          "packages/vf_http/test/session_http_test.dart:64 verifies refresh replay for GET requests."
+        ],
+        "proposed_action": "Add a focused multipart replay fixture where an explicit pre-execution 401 permits a retry. Confirm a fresh form with fresh readable parts on attempt two, exactly one replay after refresh, correct multipart encoding, and a typed 401 without a body factory.",
+        "verification": {
+          "status": "pass",
+          "lane": "Dart controlled-adapter test",
+          "date": "2026-11-28",
+          "test": "packages/vf_http/test/session_http_test.dart:124",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-03.vDBYYL/vf_http.log",
+          "scope": "A refresh rotated the bearer and sent a fresh multipart form with readable replacement bytes. Without a factory the client sent once and reported the typed 401."
+        }
+      }
+    },
+    {
+      "number": 3144,
+      "title": "GetConnect Timeout Not Working on Web",
+      "url": "https://github.com/jonataslaw/getx/issues/3144",
+      "source": "getx-open-issues/issues/003144-getconnect-timeout-not-working-on-web/003144-getconnect-timeout-not-working-on-web.json",
+      "exported_comments_reviewed": 1,
+      "github_comment_count": 1,
+      "issue_body_available": true,
+      "classification": "upstream browser timeout report with user corroboration",
+      "reported_behavior": "The reporter says a GetConnect timeout applied on mobile but not in Chrome on Flutter 3.22.2 and GetX 5.0.0 release candidate 6. They show a ten-second setting without a deterministic delayed-response fixture.",
+      "comment_findings": "A second user reported the same problem around requests exceeding 4.9 seconds, without comparable configuration or clarified timeout phase. There is no maintainer confirmation.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3144#issuecomment-3662086966"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_http"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_http/test/native_receive_timeout_test.dart:15 verifies receive timeout against native loopback with response headers held.",
+          "packages/vf_http/lib/src/audience_adapter.dart:30 preserves the ordinary Dio adapter for unauthenticated traffic, and line 54 selects custom Fetch for authenticated browser traffic.",
+          "packages/vf_http/lib/src/browser_authenticated_transport.dart:25 configures a cancellation-triggered abort and line 58 awaits fetch. This adapter does not apply RequestOptions.receiveTimeout itself."
+        ],
+        "proposed_action": "Establish and record browser timeout support per transport. Test unauthenticated Dio Web and authenticated Fetch separately in Playwright using held headers and a held response chunk. Verify the supported deadline, typed phase, abort, and exclusion of late success for each path.",
+        "verification": {
+          "status": "pass",
+          "lane": "Chrome via Playwright MCP, same-origin loopback",
+          "date": "2026-11-28",
+          "test": "packages/vf_http/test/web_timeout_browser.dart:32",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-03.vDBYYL/playwright-fixed.json",
+          "baseline_receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-03.vDBYYL/playwright-baseline.json",
+          "scope": "Both transports produced a typed header timeout, typed receive-only header timeout and stalled-body receive timeout. The server observed the aborted connections and the browser emitted no successful completion for those requests. Authenticated explicit cancellation and redirect refusal continued to work."
+        }
+      }
+    },
+    {
+      "number": 1768,
+      "title": "How to catch GetConnect timeout callback？",
+      "url": "https://github.com/jonataslaw/getx/issues/1768",
+      "source": "getx-open-issues/issues/001768-how-to-catch-getconnect-timeout-callback/001768-how-to-catch-getconnect-timeout-callback.json",
+      "exported_comments_reviewed": 2,
+      "github_comment_count": 2,
+      "issue_body_available": false,
+      "classification": "support question about typed timeout handling",
+      "reported_behavior": "The title asks how to catch a GetConnect timeout. No issue body is present in the exported source.",
+      "comment_findings": "One participant reported finding no timeout callback in their interceptor and relying on statusText with ErrorSafety enabled. A second described the same response conversion and proposed throwing TimeoutException. This is user testimony about the historical implementation.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/1768#issuecomment-998483278",
+        "https://github.com/jonataslaw/getx/issues/1768#issuecomment-1085388028"
+      ],
+      "vf": {
+        "disposition": "existing VF evidence",
+        "owners": [
+          "vf_http"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_http/lib/src/http_failure_mapper.dart:139 maps Dio timeout types to VfFailure with http_timeout and a dioType context field.",
+          "packages/vf_http/test/native_receive_timeout_test.dart:55 asserts VfFailure, http_timeout, the receive phase, and the sanitized origin."
+        ],
+        "proposed_action": "Cross-link the native timeout evidence. An HTTP error-handling recipe can catch VfFailure, branch on VfHttpErrorCode.timeout, and use the bounded dioType field when the underlying transport provides a phase."
+      }
+    },
+    {
+      "number": 2269,
+      "title": "Receiving Data Timeout Setting",
+      "url": "https://github.com/jonataslaw/getx/issues/2269",
+      "source": "getx-open-issues/issues/002269-receiving-data-timeout-setting/002269-receiving-data-timeout-setting.json",
+      "exported_comments_reviewed": 0,
+      "github_comment_count": 0,
+      "issue_body_available": true,
+      "classification": "feature request for phase-specific timeout settings",
+      "reported_behavior": "The author asks for separate connection and incoming data timeout settings and reports that their GetConnect client exposes only one timeout setting.",
+      "comment_findings": "The snapshot contains no comments, versions, or maintainer response.",
+      "comment_urls": [],
+      "vf": {
+        "disposition": "documentation candidate",
+        "owners": [
+          "vf_http"
+        ],
+        "tracker_ids": [],
+        "evidence": [
+          "packages/vf_http/README.md:19 describes supplying Dio BaseOptions to the VF client.",
+          "packages/vf_http/test/http_client_test.dart:234 injects a connection-timeout error to verify mapping.",
+          "packages/vf_http/test/native_receive_timeout_test.dart:34 configures a native receive budget in a real loopback test."
+        ],
+        "proposed_action": "Document how to configure separate native connectTimeout and receiveTimeout budgets through BaseOptions and how the failure preserves the phase. Identify native receive as loopback-verified, connection mapping as adapter-fixture coverage, and browser deadlines as a separate qualification question."
+      }
+    },
+    {
+      "number": 3343,
+      "title": "SnackbarController .close(withAnimations: true) error",
+      "url": "https://github.com/jonataslaw/getx/issues/3343",
+      "source": "getx-open-issues/issues/003343-snackbarcontroller-close-withanimations-true-error/003343-snackbarcontroller-close-withanimations-true-error.json",
+      "exported_comments_reviewed": 1,
+      "github_comment_count": 1,
+      "issue_body_available": true,
+      "classification": "upstream stale snackbar handle report with user corroboration",
+      "reported_behavior": "On Flutter 3.29.2 and GetX 5.0.0 release candidate 9.3.2, a static helper keeps the previous SnackbarController and calls close before showing a replacement. Calling close on a disposed snackbar produces a removal assertion, according to the report with and without animations.",
+      "comment_findings": "One user corroborates the symptom and speculates about registered events or timers after closure. The snapshot does not establish the proposed timer mechanism.",
+      "comment_urls": [
+        "https://github.com/jonataslaw/getx/issues/3343#issuecomment-2800715029"
+      ],
+      "vf": {
+        "disposition": "verification candidate",
+        "owners": [
+          "vf_flutter"
+        ],
+        "tracker_ids": [
+          "GX-UI-02"
+        ],
+        "evidence": [
+          "packages/vf_flutter/lib/src/presentation_host.dart:419 clears stale dismissal after acknowledgment, and line 432 checks entry identity before active removal.",
+          "packages/vf_flutter/lib/src/presentation_host.dart:545 ignores completion from a controller that is no longer active.",
+          "packages/vf_flutter/test/owned_presentation_test.dart:548 tests queued and active owner isolation, with separate coverage for stale dismissal after retirement or host unmount."
+        ],
+        "proposed_action": "Let an owned snackbar expire naturally while its successor is queued. Call the old handle’s dismiss twice during or after successor activation. Assert the original timeout result is stable, removal and lease disposal each happen once, and the successor stays interactive.",
+        "verification": {
+          "status": "pass",
+          "lane": "Flutter widget test",
+          "date": "2026-11-28",
+          "test": "packages/vf_flutter/test/owned_presentation_test.dart:916",
+          "receipt": "$VF_EVIDENCE_ROOT/getx-review-batch-03.vDBYYL/vf_flutter.log",
+          "scope": "The original snackbar timed out and its presentation lease detached. Dismissing its old handle twice preserved that outcome and left the successor interactive."
+        }
+      }
+    }
+  ]
+}

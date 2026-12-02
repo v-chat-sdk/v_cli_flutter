@@ -1,0 +1,5 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'device_auth_probe_app.dart';
+
+void main() => runApp(const DeviceAuthProbeApp());

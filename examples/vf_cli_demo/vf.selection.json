@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "starterSourceVersion": 5,
+  "officialRecipeExtensions": [
+    "typedRoutes"
+  ],
+  "template": "vf.feature_first",
+  "projectName": "vf_cli_demo",
+  "displayName": "VF CLI Demo",
+  "organization": "com.example",
+  "composition": "full",
+  "modules": [
+    "state",
+    "router",
+    "http",
+    "storage",
+    "cache",
+    "i18n"
+  ],
+  "providers": {
+    "state": "state",
+    "navigation": "router",
+    "navigation.flutter_mount": "router",
+    "http": "http",
+    "storage.preferences": "storage.preferences",
+    "storage.native_secure": "storage.native_secure",
+    "cache": "cache",
+    "localization": "i18n"
+  },
+  "targets": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "starterSha256": {
+    "lib/main.dart": "c09643bd4f8d49e12e0c45ee42bfa34d61bbdd939a366139a031eb0a685701ed",
+    "lib/framework/vf.dart": "3bdf56bf10462b714fccc60b8917928aa234b440a39e3877dbf50e948ee7418e",
+    "lib/framework/starter_config.dart": "67d5dcc1c0c2c721bf0d4f54897ab9236baf3e23b08e7f86bbb2ed233190cee8",
+    "lib/framework/app_preferences_support.dart": "ac6b36bbb4c3516441c2e2c86fa58bbcdb90e057da7b7ee6dd0b8cdf070812df"
+  }
+}

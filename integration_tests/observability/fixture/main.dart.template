@@ -1,0 +1,138 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:vf_contracts/vf_contracts.dart';
+import 'package:vf_observability_probe/features/orders/orders_controller.dart';
+import 'package:vf_observability_probe/features/orders/orders_route.dart';
+import 'package:vf_observability_probe/framework/vf.dart';
+import 'package:vf_storage/vf_storage.dart';
+
+import 'observed_http.dart';
+import 'observed_store.dart';
+
+void main() {
+  final run = VfOperationContext.start(
+    testRunId: 'run-${DateTime.now().microsecondsSinceEpoch}',
+    testCaseId: 'orders-recovery',
+  );
+  final progress = ValueNotifier('Ready');
+  late VfFlutterBootstrap app;
+  late VfRouter router;
+  late RouterConfig<Object> mount;
+  var started = false;
+  runApp(VfApp(
+    start: () => run.run(() async {
+      app = await VfFullApp.start(
+        config: VfStarterConfig.fromEnvironment().toAppConfig(),
+        requireRouterMount: true,
+        diagnosticsConfig: VfDiagnosticsConfig(
+          allowedEventDataKeys: const {
+            'bindingId', 'state', 'code', 'cleanupFailures', 'routeEntryId',
+            'operationId', 'parentOperationId', 'testRunId', 'testCaseId',
+          },
+          approvedEvents: const {
+            'example.http/request.finished': {
+              'statusCode', 'method', 'durationMs', 'outcome', 'errorCode',
+            },
+            'example.sqlite/transaction.finished': {
+              'durationMs', 'outcome', 'errorCode',
+            },
+            'example.proof/journey.finished': {'outcome'},
+            'example.proof/state.changed': {'state'},
+          },
+        ),
+        modules: VfOfficialModuleSet(
+          catalog: TranslationCatalog(fallbackLocale: 'en', translations: const {'en': {}}),
+          routes: [
+            VfRouteDefinition(path: '/', name: 'home', builder: (_, _) => Scaffold(
+              appBar: AppBar(title: const Text('VF Observability')),
+              body: Center(child: ValueListenableBuilder<String>(
+                valueListenable: progress,
+                builder: (_, value, __) => Text(value),
+              )),
+            )),
+            OrdersRoute.definition,
+          ],
+        ),
+      );
+      router = await app.runtime.root.resolve(VfOfficialModuleSet.routerKey);
+      mount = (await app.runtime.require(VfFlutterCapabilities.routerMount)).routerConfig;
+      return app;
+    }),
+    builder: (_) {
+      if (!started) {
+        started = true;
+        unawaited(Future<void>.delayed(const Duration(seconds: 4), () => run.run(() async {
+          try {
+            await _journey(app, router);
+            progress.value = 'Observability proof complete';
+          } on Object {
+            progress.value = 'Observability proof failed';
+            app.events('example.proof').emit(
+              category: 'app', event: 'journey.finished', level: VfLogLevel.error,
+              data: () => {'outcome': 'failed'},
+            );
+          }
+        })));
+      }
+      return MaterialApp.router(routerConfig: mount);
+    },
+  ));
+}
+
+Future<void> _journey(VfFlutterBootstrap app, VfRouter router) async {
+  await router.go(const OrdersRoute());
+  final visible = await OrdersController.visible.future.timeout(const Duration(seconds: 6));
+  final scope = visible.scope!;
+  final controller = await scope.resolve(OrdersRoute.controllerKey);
+  final events = app.events('example.proof', scopeId: scope.id);
+  controller.showPhase('loading');
+  events.emit(category: 'state', event: 'state.changed', data: () => {'state': 'pending'});
+
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  scope.own(server, dispose: (server) => server.close(force: true));
+  var count = 0;
+  server.listen((request) async {
+    request.response.statusCode = ++count == 1 ? 503 : 200;
+    request.response.write(count == 1 ? 'SYNTHETIC_HTTP_PRIVATE' : 'confirmed');
+    await request.response.close();
+  });
+  final client = scope.own(http.Client(), dispose: (client) => client.close());
+  final bridge = ObservedHttp(client, events: app.events('example.http', scopeId: scope.id));
+  final url = Uri.http('127.0.0.1:${server.port}', '/orders', {'token': 'SYNTHETIC_URL_PRIVATE'});
+  if ((await bridge.get(url)).statusCode != 503 ||
+      (await bridge.get(url)).statusCode != 200) {
+    throw StateError('unexpected HTTP fixture outcome');
+  }
+
+  final directory = await Directory.systemTemp.createTemp('vf-observation-');
+  final store = openVfSqliteFencedStore(directory.path);
+  final writer = (await store.claimWriter((appId: 'vf_observability_probe', environmentId: 'dev'))).lease!;
+  scope.own(directory, dispose: (directory) async {
+    await store.releaseWriter(writer);
+    await directory.delete(recursive: true);
+  });
+  final generation = VfGenerationId.forWriter(writer, 'fixture');
+  final prepare = await store.commitControl(writer, 0, 'prepare', VfControlState.preparing(generation));
+  final activate = await store.commitControl(writer, 1, 'activate', VfControlState.active(generation));
+  if (prepare.status != VfCommitStatus.committed || activate.status != VfCommitStatus.committed) {
+    throw StateError('SQLite fixture did not activate');
+  }
+  final storage = ObservedStore(store, events: app.events('example.sqlite', scopeId: scope.id));
+  final commit = await storage.insert(generation, 'orders', 'SYNTHETIC_SQL_KEY', utf8.encode('SYNTHETIC_SQL_VALUE'));
+  final stored = await store.readDocument(generation, collection: 'orders', key: 'SYNTHETIC_SQL_KEY');
+  if (commit.status != VfCommitStatus.committed || stored == null ||
+      utf8.decode(stored) != 'SYNTHETIC_SQL_VALUE') {
+    throw StateError('SQLite read-back failed');
+  }
+  controller.showPhase('success');
+  events.emit(category: 'state', event: 'state.changed', data: () => {'state': 'ready'});
+  await Future<void>.delayed(const Duration(milliseconds: 650));
+  await router.go(const VfRoute<void>(name: 'home'));
+  await scope.whenClosed.timeout(const Duration(seconds: 6));
+  if (!controller.isDisposed) throw StateError('Controller did not dispose');
+  app.events('example.proof').emit(category: 'app', event: 'journey.finished', data: () => {'outcome': 'ok'});
+}

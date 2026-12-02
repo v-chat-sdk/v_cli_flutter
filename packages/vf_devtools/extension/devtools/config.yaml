@@ -1,0 +1,5 @@
+name: vf_devtools
+issueTracker: https://github.com/v-chat-sdk/v_cli_flutter/issues
+version: 0.1.0-dev.1
+materialIconCodePoint: '0xe86f'
+requiresConnection: true

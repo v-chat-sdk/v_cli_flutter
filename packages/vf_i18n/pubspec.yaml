@@ -1,0 +1,23 @@
+name: vf_i18n
+description: Modular localization, locale selection, and typed translation access for V CLI Flutter.
+version: 0.1.0-dev.1
+repository: https://github.com/v-chat-sdk/v_cli_flutter/tree/main/packages/vf_i18n
+issue_tracker: https://github.com/v-chat-sdk/v_cli_flutter/issues
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  intl: ^0.20.3
+  vf_contracts: ^0.1.0-dev.1
+  vf_flutter: ^0.1.0-dev.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  lints: 6.1.0
+  flutter_test:
+    sdk: flutter

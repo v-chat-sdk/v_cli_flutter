@@ -1,0 +1,183 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:js_interop';
+
+import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vf_contracts/vf_contracts.dart';
+import 'package:vf_core/vf_core.dart';
+import 'package:vf_flutter/navigation_adapter.dart';
+import 'package:vf_router/vf_router.dart';
+import 'package:vf_state/vf_state.dart';
+
+@JS('vfHistoryProbe')
+external set _readProbe(JSFunction function);
+
+const _account = VfKey<ValueNotifier<String>>(qualifier: 'fixture-account');
+const _controller = VfKey<_ProbeController>();
+final _detail = Uri.parse('/accounts/amy/items/42?tag=x&tag=y');
+final _events = <Map<String, Object?>>[];
+final _controllers = <VfRouteEntryId, Future<_ProbeController>>{};
+late final VfGoRouterAdapter _router;
+late final VfRuntime _runtime;
+var _nextController = 0;
+var _nextResult = 0;
+
+void _record(String kind, [Map<String, Object?> data = const {}]) {
+  if (_events.length >= 200) {
+    throw StateError('Browser probe exceeded its event limit.');
+  }
+  _events.add({'kind': kind, ...data});
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SemanticsBinding.instance.ensureSemantics();
+  _runtime = await VfRuntime.start(snapshotLimit: 32);
+  final account = _route('account', '/accounts/:accountId');
+  _router = VfGoRouterAdapter(
+    parent: _runtime.root,
+    routes: [
+      VfGoRoute(path: '/', name: 'home', builder: (_, _) => _page('Home')),
+      VfGoRoute(
+        path: '/settings',
+        name: 'settings',
+        builder: (_, _) => _page('Settings'),
+      ),
+      account,
+      _route('transient', '/transient'),
+    ],
+    children: {
+      account: [_route('item', 'items/:itemId')],
+    },
+    admissionGuard: (request) {
+      _record('guard', {
+        'chain': request.chain.map((route) => route.name).toList(),
+      });
+      return const VfGuardDecision.allow();
+    },
+  );
+  _router.events.listen((event) {
+    _record(event.phase.name, {
+      'name': event.route.name,
+      'entry': event.instanceId,
+    });
+  });
+  _readProbe = (() {
+    return jsonEncode({
+      'events': _events,
+      'route': _router.current?.name,
+      'scopes': _runtime.root.snapshotTree().scopes,
+    }).toJS;
+  }).toJS;
+  runApp(MaterialApp.router(routerConfig: _router.routerConfig));
+}
+
+VfGoRoute _route(String name, String path) =>
+    VfRouteDefinition.typed<Uri, Object?, String>(
+      name: name,
+      path: path,
+      urlCodec: (encode: (uri) => uri, decode: (uri) => uri),
+      memoryCodec: (
+        encode: (value) => value,
+        decode: (value) => value,
+        fromUrl: () => null,
+      ),
+      decodeResult: (value) => value as String,
+      registrations: (uri, _) {
+        _record('bound', {'name': name, 'path': uri.path});
+        return [
+          if (name == 'account')
+            VfRegistration<ValueNotifier<String>>.value(
+              _account,
+              ValueNotifier(uri.path),
+              ownership: VfOwnership.scope,
+              dispose: (account) {
+                account.dispose();
+                _record('accountReleased');
+              },
+            ),
+          if (name != 'account')
+            VfController.registration<_ProbeController>(_controller, (_) {
+              return _ProbeController(name);
+            }),
+        ];
+      },
+      builder: (_, scope, uri, _, handle) {
+        if (name == 'account') return _page('Account');
+        final entry = handle.entry.id;
+        return FutureBuilder(
+          future: _controllers.putIfAbsent(entry, () async {
+            final controller = await scope.resolve(_controller);
+            controller.ownDisposer(() {
+              _controllers.remove(entry);
+            });
+            _record('ready', {
+              'name': name,
+              'entry': entry.value,
+              'scope': scope.id,
+              'parentScope': scope.parent?.id,
+              'controller': controller.number,
+              if (name == 'item') 'account': scope.find(_account).value,
+              'path': uri.path,
+              'tags': uri.queryParametersAll['tag'],
+            });
+            return controller;
+          }),
+          builder: (_, snapshot) => _page(switch (snapshot) {
+            AsyncSnapshot(:final data?) =>
+              '${data.name} controller ${data.number}',
+            AsyncSnapshot(:final error?) =>
+              'Controller failed: ${error.runtimeType}',
+            _ => 'Opening $name',
+          }),
+        );
+      },
+    );
+
+Widget _page(String title) => Scaffold(
+  appBar: AppBar(title: Text(title)),
+  body: Column(
+    children: [
+      TextButton(
+        onPressed: () => _router.go(const VfRoute(name: 'home')),
+        child: const Text('Go home'),
+      ),
+      TextButton(
+        onPressed: () => _router.go(VfRoute<String>(uri: _detail)),
+        child: const Text('Open detail'),
+      ),
+      TextButton(
+        onPressed: () async {
+          final request = ++_nextResult;
+          _record('pushed', {'request': request});
+          final result = await _router.pushOutcome(
+            const VfRoute<String>(name: 'transient'),
+          );
+          _record('settled', {
+            'request': request,
+            'entry': result.entryId?.value,
+            'reason': result.reason.name,
+            'value': result.value,
+            'failed': result.failure != null,
+          });
+        },
+        child: const Text('Push transient'),
+      ),
+      TextButton(
+        onPressed: () => _router.replace(const VfRoute(name: 'settings')),
+        child: const Text('Replace with settings'),
+      ),
+    ],
+  ),
+);
+
+final class _ProbeController extends VfController {
+  _ProbeController(this.name) : number = ++_nextController;
+
+  final String name;
+  final int number;
+
+  @override
+  void onDispose() => _record('disposed', {'name': name, 'controller': number});
+}
