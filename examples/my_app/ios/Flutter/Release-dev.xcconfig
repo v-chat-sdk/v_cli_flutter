@@ -1,0 +1,4 @@
+#include "Release.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.myApp.dev
+APP_DISPLAY_NAME = My App DEV
+INFOPLIST_KEY_CFBundleDisplayName = My App DEV

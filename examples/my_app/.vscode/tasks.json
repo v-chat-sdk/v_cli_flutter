@@ -1,0 +1,96 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "vf: run dev",
+      "type": "process",
+      "command": "vf",
+      "args": [
+        "run",
+        "dev",
+        "--device=${input:vfDevice}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "vf: run staging",
+      "type": "process",
+      "command": "vf",
+      "args": [
+        "run",
+        "staging",
+        "--device=${input:vfDevice}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "vf: run prod",
+      "type": "process",
+      "command": "vf",
+      "args": [
+        "run",
+        "prod",
+        "--device=${input:vfDevice}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "vf: build apk (prod)",
+      "type": "process",
+      "command": "vf",
+      "args": [
+        "build",
+        "apk",
+        "--env=prod"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "vf: build ios (prod)",
+      "type": "process",
+      "command": "vf",
+      "args": [
+        "build",
+        "ios",
+        "--env=prod"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "vf: build web (prod)",
+      "type": "process",
+      "command": "vf",
+      "args": [
+        "build",
+        "web",
+        "--env=prod"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "vfDevice",
+      "type": "promptString",
+      "description": "Exact ID from flutter devices --machine, or web-server"
+    }
+  ]
+}

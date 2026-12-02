@@ -1,0 +1,4 @@
+#include "Profile.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.myApp.staging
+APP_DISPLAY_NAME = My App STG
+INFOPLIST_KEY_CFBundleDisplayName = My App STG
