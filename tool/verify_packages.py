@@ -80,6 +80,39 @@ def test_counts(path):
     return {**counts, "complete": complete, "success": success}
 
 
+def report_check_failure(label, check, out):
+    status = check["status"]
+    if status not in {"FAIL", "BLOCKED"}:
+        return
+    detail = check.get("reason") or check.get("log")
+    print(f"{label}: {status}" + (f" ({detail})" if detail else ""), file=sys.stderr)
+    events = check.get("events")
+    if events:
+        names = {}
+        shown = 0
+        with (out / events).open(encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    break
+                if event["type"] == "testStart":
+                    test = event["test"]
+                    names[test["id"]] = test["name"]
+                elif event["type"] == "error":
+                    name = names.get(event.get("testID"), "Test load")
+                    print(f"  {name}", file=sys.stderr)
+                    for detail_line in event.get("error", "").splitlines()[:4]:
+                        print(f"    {detail_line[:300]}", file=sys.stderr)
+                    shown += 1
+                    if shown == 3:
+                        break
+    elif check.get("log"):
+        lines = (out / check["log"]).read_text(encoding="utf-8", errors="replace").splitlines()
+        for line in lines[-12:]:
+            print(f"  {line[:300]}", file=sys.stderr)
+
+
 def line_coverage(path, package):
     files = set()
     hit = total = 0
@@ -278,6 +311,19 @@ def run_baseline(out, sdk, selected):
     write_json(out / "results.json", results)
     if "blocked_reason" in results:
         print(results["blocked_reason"], file=sys.stderr, flush=True)
+    if results["status"] != "PASS":
+        for name, check in commands.items():
+            report_check_failure(name, check, out)
+        for name, suite in suites.items():
+            for kind in ("format", "analyze", "test"):
+                if kind in suite:
+                    report_check_failure(f"{name}.{kind}", suite[kind], out)
+            coverage = suite.get("test", {}).get("coverage")
+            if coverage:
+                report_check_failure(f"{name}.coverage", coverage, out)
+        for name in ("unchanged", "staged_inputs_unchanged"):
+            if not results["source"][name]:
+                print(f"source.{name}: FAIL", file=sys.stderr)
     print(f"{results['status']}: {out / 'results.json'}", flush=True)
     return 0 if results["status"] == "PASS" else 1
 
