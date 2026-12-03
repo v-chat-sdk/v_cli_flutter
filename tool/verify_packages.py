@@ -217,6 +217,9 @@ def run_baseline(out, sdk, selected):
         events = out / f"{name}.test.jsonl"
         lcov = out / f"{name}.lcov.info"
         options = ["--reporter=expanded", f"--file-reporter=json:{events}"]
+        if name == "vf_cli":
+            # The CLI suites spawn real Dart and Flutter processes with their own deadlines.
+            options.append("--concurrency=1")
         if flutter_package:
             options.append("--coverage")
         options += [f"--coverage-path={lcov}", f"--coverage-package=^{name}$"]
