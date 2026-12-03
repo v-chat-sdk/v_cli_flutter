@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   macos-arm64:
-    runs-on: macos-15
+    # Match the macOS generation qualified by the private inspection tests.
+    runs-on: xcode-27
     timeout-minutes: 35
     steps:
       - name: Check out source
